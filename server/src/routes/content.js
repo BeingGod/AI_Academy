@@ -12,13 +12,13 @@ export function contentRouter(db) {
 
   router.get('/courses/:course', (req, res) => {
     const course = getCourse(db, req.params.course);
-    if (!course) throw notFound('关卡不存在');
+    if (!course) throw notFound('找不到这一关');
     res.json({ course });
   });
 
   router.get('/courses/:course/lessons/:lesson', (req, res) => {
     const lesson = getLesson(db, req.params.course, req.params.lesson);
-    if (!lesson) throw notFound('章节不存在');
+    if (!lesson) throw notFound('找不到这个章节');
     lesson.practice = practiceForLesson(db, req.params.course, req.params.lesson, req.user?.id);
     res.json({ lesson });
   });
@@ -26,7 +26,7 @@ export function contentRouter(db) {
   router.get('/courses/:course/lessons/:lesson/examples/:n', (req, res) => {
     const n = /^\d{1,4}$/.test(req.params.n) ? Number(req.params.n) : NaN;
     const example = Number.isInteger(n) ? getExample(db, req.params.course, req.params.lesson, n) : null;
-    if (!example) throw notFound('实例不存在');
+    if (!example) throw notFound('找不到这个实例');
     res.json({ example });
   });
 

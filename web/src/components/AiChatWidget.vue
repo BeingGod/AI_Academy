@@ -174,19 +174,19 @@ onBeforeUnmount(() => {
       </header>
 
       <div v-if="session.ready && !session.user" class="ai-chat-body ai-chat-login">
-        <p>登录后即可向 AI 助教提问。它会先在全站教程里查找相关内容，再据此回答。</p>
+        <p>登录之后就能向 AI 助教提问。它会先在全站教程里找相关内容，再根据这些内容回答你。</p>
         <router-link class="btn btn-sm" :to="{ name: 'login', query: { redirect: route.fullPath } }" @click="aiChat.open = false">去登录</router-link>
       </div>
       <template v-else>
         <div ref="listEl" class="ai-chat-body">
           <div v-if="!messages.length" class="ask-empty">
-            <p class="muted small">AI 助教会先在全站 8 关的教程里查找相关内容，再据此回答，并标出参考章节。可以问概念、代码或报错，例如：</p>
+            <p class="muted small">有什么不懂的尽管问！AI 助教会先在 8 关教程里找相关内容，再根据这些内容回答，并告诉你参考了哪些章节。概念、代码、报错都可以问，比如：</p>
             <button v-for="item in SUGGESTIONS" :key="item" class="ask-suggest" type="button" @click="send(item)">{{ item }}</button>
           </div>
           <template v-for="(item, i) in messages" :key="i">
             <div v-if="item.role === 'user'" class="ask-msg user">{{ item.content }}</div>
             <div v-else class="ask-msg bot">
-              <div v-if="item.status === 'waiting'" class="ai-waiting">正在查找相关教程</div>
+              <div v-if="item.status === 'waiting'" class="ai-waiting">正在翻找相关教程</div>
               <div v-else-if="item.status === 'thinking' && !item.content" class="ai-waiting">AI 正在思考</div>
               <AiAnswer v-if="item.content" :text="item.content" :sources="item.sources" :streaming="item.status === 'streaming'" @navigate="onNavigate" />
               <p v-if="item.error" class="error-text small">{{ item.error }}</p>
@@ -201,19 +201,19 @@ onBeforeUnmount(() => {
         </div>
         <form class="ai-chat-foot" @submit.prevent="send()">
           <div v-if="routeContext && contextLabel" class="ask-context">
-            <label class="small"><input v-model="useContext" type="checkbox" /> 结合当前章节：{{ contextLabel }}</label>
+            <label class="small"><input v-model="useContext" type="checkbox" /> 结合我正在看的章节：{{ contextLabel }}</label>
           </div>
           <textarea
             ref="inputEl"
             v-model="input"
             rows="2"
             maxlength="500"
-            placeholder="输入你的问题（Ctrl+Enter 发送）"
+            placeholder="想问点什么？（Ctrl+Enter 发送）"
             @keydown.enter.ctrl.prevent="send()"
             @keydown.enter.meta.prevent="send()"
           ></textarea>
           <div class="ai-foot-actions">
-            <span class="muted small">回答仅供参考，请以教程为准</span>
+            <span class="muted small">AI 也会出错，以教程内容为准哦</span>
             <button v-if="busy" class="btn btn-danger btn-sm" type="button" @click="stop">停止</button>
             <button class="btn btn-sm" type="submit" :disabled="busy || !input.trim()">发送</button>
           </div>

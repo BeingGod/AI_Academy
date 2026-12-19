@@ -50,12 +50,12 @@ async function submit() {
       </label>
       <p v-if="error" class="error-text">{{ error }}</p>
       <button class="btn" type="submit" :disabled="busy" style="width: 100%; justify-content: center">
-        {{ busy ? '登录中…' : '登录' }}
+        {{ busy ? '正在登录…' : '登录' }}
       </button>
     </form>
     <p v-if="session.registration?.enabled" style="font-size: 14px; margin-bottom: 0; text-align: center">
       还没有账号？<router-link :to="{ name: 'register', query: route.query.redirect ? { redirect: route.query.redirect } : {} }">立即注册</router-link>
     </p>
-    <p class="muted" style="font-size: 13px; margin-bottom: 0">未登录也可以浏览全部教程、在线运行代码；登录后可记录学习进度和收藏。</p>
+    <p class="muted" style="font-size: 13px; margin-bottom: 0">不登录也能看全部教程、在线运行代码；登录之后，你的学习进度、收藏和闯关记录都会帮你存下来。</p>
   </div>
 </template>

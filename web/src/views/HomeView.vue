@@ -20,7 +20,7 @@ function stateOf(level) {
   if (!state) return { key: 'open', label: '', tag: '' };
   if (state.passed) return { key: 'passed', label: state.passedVia === 'skip' ? '已跳级通过' : '已通关', tag: 'tag tag-success' };
   if (state.unlocked) return { key: 'unlocked', label: '进行中', tag: 'tag tag-primary' };
-  return { key: 'locked', label: '未解锁 · 可先阅读', tag: 'tag' };
+  return { key: 'locked', label: '未解锁 · 教程可以先看', tag: 'tag' };
 }
 
 function nodeClass(level) {
@@ -52,12 +52,12 @@ function isDone(level) {
     <div class="container">
       <div>
         <h1>从 Python 到 AI，一关一关往上走</h1>
-        <p>Python → 数据处理 → 机器学习 → 深度学习 → 大模型 → Agent。图文教程配合浏览器内在线运行，每一关学完后通过闯关挑战，解锁下一关、赢取徽章。</p>
+        <p>从 Python 入门开始，一路学到数据处理、机器学习、深度学习，最后是大模型和 Agent。每一章都有图文讲解，代码点一下就能在浏览器里跑，不用装任何软件。学完一关就去闯关，过了就解锁下一关，还能拿到一枚徽章。</p>
         <div class="hero-actions">
           <router-link v-if="currentLevel" class="btn btn-lg btn-white" :to="`/${currentLevel.slug}`">
-            {{ session.game ? `继续第 ${currentLevel.level} 关：${currentLevel.title}` : '从第 1 关开始' }}
+            {{ session.game ? `继续第 ${currentLevel.level} 关：${currentLevel.title}` : '从第 1 关开始学' }}
           </router-link>
-          <router-link v-if="session.ready && !session.user" class="btn btn-lg btn-ghost" :to="{ name: 'register' }">注册以记录闯关进度</router-link>
+          <router-link v-if="session.ready && !session.user" class="btn btn-lg btn-ghost" :to="{ name: 'register' }">注册账号，帮你记住进度</router-link>
         </div>
       </div>
       <RankCard v-if="session.game" :game="session.game" class="rank-card" />
@@ -102,7 +102,7 @@ function isDone(level) {
                   <router-link class="btn btn-sm" :to="continueLesson(level)">
                     {{ lessonsDone(level) || isDone(level) ? '继续学习' : '开始学习' }}
                   </router-link>
-                  <router-link class="btn btn-sm btn-plain" :to="`/${level.slug}`">关卡详情与挑战</router-link>
+                  <router-link class="btn btn-sm btn-plain" :to="`/${level.slug}`">看看这一关</router-link>
                 </div>
               </template>
             </div>
@@ -114,16 +114,16 @@ function isDone(level) {
       <div class="card">
         <h2 class="card-title">怎么闯关</h2>
         <ol class="how-list">
-          <li><b>读教程</b>：每章图文讲解，代码点「尝试一下」直接在浏览器运行。</li>
-          <li><b>做练习</b>：章末小练习即时判分、给出解析，答对得经验。</li>
-          <li><b>闯关测验</b>：每关随机抽 10 题，答对 8 题过关。</li>
-          <li><b>编程挑战</b>：写代码通过全部测试用例（第 1–6 关；第 7、8 关只考测验）。</li>
-          <li><b>拿徽章</b>：通关解锁下一关并获得徽章，有基础可直接参加跳级测验。</li>
+          <li><b>读教程</b>：每章都是图文讲解，看到代码就点「尝试一下」，直接在浏览器里运行，随便改着玩。</li>
+          <li><b>做练习</b>：章末有几道小题，一提交马上告诉你对不对、为什么，答对还能加经验。</li>
+          <li><b>闯关测验</b>：每关随机出 10 道题，答对 8 道就算过。</li>
+          <li><b>编程挑战</b>：自己动手写一段代码，跑通所有测试用例就算完成（第 1–6 关有，第 7、8 关只考测验）。</li>
+          <li><b>拿徽章</b>：通关后自动解锁下一关，还能拿到徽章。已经有基础？可以直接参加跳级测验。</li>
         </ol>
       </div>
       <div class="card">
         <h2 class="card-title">经验值</h2>
-        <div class="small muted">学完一章 +10 · 练习答对 +5 · 通关 +100。经验累积提升等级 Lv，徽章展示在「我的学习」。</div>
+        <div class="small muted">学完一章 +10，练习答对一题 +5，通关一关 +100。经验攒够了等级（Lv）就会升，拿到的徽章都放在「我的学习」里。</div>
       </div>
     </aside>
   </div>

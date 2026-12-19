@@ -17,7 +17,7 @@ export function createUser(
   { username, displayName, passwordHash, role = 'user', email = null, registeredVia = 'admin' },
 ) {
   if (findUserByUsername(db, username)) throw conflict(`用户名 ${username} 已存在`);
-  if (email && findUserByEmail(db, email)) throw conflict('该邮箱已被注册');
+  if (email && findUserByEmail(db, email)) throw conflict('这个邮箱已经注册过了');
   const result = db
     .prepare(
       `INSERT INTO users (username, display_name, password_hash, role, status, created_at, email, registered_via)

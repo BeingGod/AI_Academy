@@ -7,7 +7,7 @@ export function meRouter(db) {
 
   function existingLesson(req) {
     const { course, lesson } = req.params;
-    if (!lessonExists(db, course, lesson)) throw notFound('章节不存在');
+    if (!lessonExists(db, course, lesson)) throw notFound('找不到这个章节');
     return { course, lesson };
   }
 

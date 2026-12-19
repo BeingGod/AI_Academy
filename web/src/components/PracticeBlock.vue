@@ -50,14 +50,14 @@ function retry(question) {
   <section v-if="questions.length" class="card practice">
     <h2 class="card-title">
       ✍️ 章末练习
-      <span class="muted small" style="font-weight: 400">{{ session.user ? '答对每题 +5 经验' : '登录后答对可获得经验' }}</span>
+      <span class="muted small" style="font-weight: 400">{{ session.user ? '每答对一题 +5 经验' : '登录后，答对题目能拿经验' }}</span>
     </h2>
     <div v-for="(question, i) in questions" :key="question.id">
       <QuestionItem v-model="answers[question.id]" :question="{ ...question, course }" :number="i + 1" :result="results[question.id]" />
       <div style="display: flex; gap: 10px; align-items: center; margin: -6px 0 10px">
         <template v-if="!results[question.id]">
           <button class="btn btn-sm" type="button" :disabled="busy[question.id] || !(answers[question.id] ?? []).length" @click="check(question)">提交答案</button>
-          <span v-if="question.solved" class="success-text small">✓ 你已答对过这道题</span>
+          <span v-if="question.solved" class="success-text small">✓ 这道题你之前答对过</span>
         </template>
         <template v-else>
           <button v-if="!results[question.id].correct" class="btn btn-sm btn-plain" type="button" @click="retry(question)">再做一次</button>

@@ -102,17 +102,17 @@ onBeforeUnmount(() => {
       </header>
       <div class="ai-drawer-body">
         <template v-if="!session.user">
-          <p>登录后，AI 助教可以根据你的代码和运行结果给出提示。</p>
+          <p>登录之后，AI 助教就能看看你的代码和运行结果，给你一些提示。</p>
           <router-link class="btn btn-sm" :to="{ name: 'login', query: { redirect: route.fullPath } }">去登录</router-link>
         </template>
         <template v-else>
           <div v-if="asked" class="ai-question">{{ asked }}</div>
-          <div v-if="status === 'waiting'" class="ai-waiting">正在把代码和运行结果发给 AI 助教…</div>
+          <div v-if="status === 'waiting'" class="ai-waiting">正在把你的代码和运行结果发给 AI 助教…</div>
           <div v-else-if="status === 'thinking' && !answer" class="ai-waiting">AI 正在思考…</div>
           <AiAnswer v-if="answer" :text="answer" :streaming="status === 'streaming'" />
           <p v-if="error" class="error-text small">{{ error }}</p>
           <p v-if="status === 'done' || status === 'error'" class="muted small ai-note">
-            提示基于你当前的代码和运行结果{{ kind === 'challenge' ? '，不会直接给出完整答案' : '' }}。AI 也可能出错，请自己动手验证。
+            提示是根据你现在的代码和运行结果给的{{ kind === 'challenge' ? '，不会直接告诉你完整答案' : '' }}。AI 也会出错，记得自己动手验证一下。
           </p>
         </template>
       </div>

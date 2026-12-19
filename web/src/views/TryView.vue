@@ -59,7 +59,7 @@ async function load() {
     run();
   } catch (err) {
     error.value = err;
-    setTitle(err.status === 404 ? '实例不存在' : '加载失败');
+    setTitle(err.status === 404 ? '找不到这个实例' : '加载失败');
   }
 }
 
@@ -78,9 +78,9 @@ async function run() {
       onImage: (data) => log('image', '', { src: `data:image/png;base64,${data}` }),
     });
     if (!result.ok) log('error', result.error);
-    else if (!logs.value.length) log('system', '（程序运行结束，没有输出）');
+    else if (!logs.value.length) log('system', '（程序跑完了，不过没有输出任何内容）');
   } catch (err) {
-    log('error', `Python 环境加载失败：${err.message}`);
+    log('error', `Python 环境没加载成功：${err.message}`);
   } finally {
     running.value = false;
   }
@@ -120,7 +120,7 @@ watch(() => route.fullPath, load, { immediate: true });
     </div>
     <div class="try-panes">
       <section class="try-pane">
-        <div class="pane-head"><span>源代码（{{ LANG_LABEL[example.lang] }}）</span><span>可直接修改</span></div>
+        <div class="pane-head"><span>源代码（{{ LANG_LABEL[example.lang] }}）</span><span>直接改就行</span></div>
         <CodeEditor v-model="code" :lang="example.lang" @run="run" />
       </section>
       <section class="try-pane">
@@ -132,7 +132,7 @@ watch(() => route.fullPath, load, { immediate: true });
           sandbox="allow-scripts allow-modals"
           :srcdoc="srcdoc"
         ></iframe>
-        <pre ref="consoleEl" class="console" :class="isPython ? 'full' : 'dock'"><template v-if="!isPython && !logs.length"><span class="system">控制台（console.log 输出显示在这里）</span></template><template v-for="(item, i) in logs" :key="i"><img v-if="item.level === 'image'" :src="item.src" alt="图表输出" /><div v-else :class="item.level">{{ item.text }}</div></template></pre>
+        <pre ref="consoleEl" class="console" :class="isPython ? 'full' : 'dock'"><template v-if="!isPython && !logs.length"><span class="system">控制台（console.log 的输出会显示在这里）</span></template><template v-for="(item, i) in logs" :key="i"><img v-if="item.level === 'image'" :src="item.src" alt="图表输出" /><div v-else :class="item.level">{{ item.text }}</div></template></pre>
       </section>
     </div>
   </div>

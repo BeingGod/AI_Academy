@@ -47,7 +47,7 @@ export async function streamAi(path, body, { onEvent, signal }) {
     });
   } catch {
     if (signal?.aborted) return;
-    throw new ApiError(0, 'NETWORK_ERROR', '无法连接服务器，请检查网络后重试');
+    throw new ApiError(0, 'NETWORK_ERROR', '连不上服务器，检查一下网络再试试');
   }
   if (!res.ok || !res.headers.get('content-type')?.includes('ndjson')) {
     let data = null;
@@ -57,7 +57,7 @@ export async function streamAi(path, body, { onEvent, signal }) {
       data = null;
     }
     if (res.status === 401) session.user = null;
-    const message = data?.error?.message ?? (res.status >= 502 ? '服务器暂时不可用，请稍后重试' : `请求失败（${res.status}）`);
+    const message = data?.error?.message ?? (res.status >= 502 ? '服务器暂时出了点问题，请稍后再试' : `请求失败（${res.status}）`);
     throw new ApiError(res.status, data?.error?.code ?? `HTTP_${res.status}`, message);
   }
 
@@ -86,7 +86,7 @@ export async function streamAi(path, body, { onEvent, signal }) {
     handle(buffer);
   } catch {
     if (signal?.aborted) return;
-    throw new ApiError(0, 'STREAM_BROKEN', '连接中断，请重试');
+    throw new ApiError(0, 'STREAM_BROKEN', '连接断开了，请再试一次');
   }
 }
 

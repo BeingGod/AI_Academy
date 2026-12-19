@@ -17,10 +17,10 @@ const USERNAME_RE = /^[A-Za-z0-9_]{3,32}$/;
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 const emailValid = computed(() => EMAIL_RE.test(form.email.trim()));
 const hints = computed(() => ({
-  username: form.username && !USERNAME_RE.test(form.username) ? '3–32 位字母、数字或下划线' : '',
-  email: form.email && !emailValid.value ? '邮箱格式不正确' : '',
-  password: form.password && form.password.length < 8 ? '至少 8 个字符' : '',
-  confirm: form.confirm && form.confirm !== form.password ? '两次输入的密码不一致' : '',
+  username: form.username && !USERNAME_RE.test(form.username) ? '只能用字母、数字或下划线，长度 3–32 位' : '',
+  email: form.email && !emailValid.value ? '邮箱格式好像不对' : '',
+  password: form.password && form.password.length < 8 ? '密码至少要 8 个字符' : '',
+  confirm: form.confirm && form.confirm !== form.password ? '两次输入的密码不一样' : '',
 }));
 
 function target() {
@@ -41,7 +41,7 @@ async function sendCode() {
   error.value = '';
   notice.value = '';
   if (!emailValid.value) {
-    error.value = '请先填写正确的邮箱地址';
+    error.value = '先填一个正确的邮箱地址';
     return;
   }
   sending.value = true;
@@ -61,7 +61,7 @@ async function sendCode() {
 async function submit() {
   error.value = '';
   if (Object.values(hints.value).some(Boolean)) {
-    error.value = '请先修正表单中标红的内容';
+    error.value = '表单里有标红的地方，改好后再提交';
     return;
   }
   busy.value = true;
@@ -93,9 +93,9 @@ onBeforeUnmount(() => clearInterval(timer));
 <template>
   <div class="card narrow">
     <h1>注册账号</h1>
-    <p v-if="!session.registration" class="muted">加载中…</p>
+    <p v-if="!session.registration" class="muted">正在加载…</p>
     <template v-else-if="!session.registration.enabled">
-      <p>注册暂未开放，请联系管理员创建账号。</p>
+      <p>现在还不能自己注册，请联系管理员帮你开账号。</p>
       <router-link to="/login">返回登录</router-link>
     </template>
     <form v-else novalidate @submit.prevent="submit">
@@ -106,7 +106,7 @@ onBeforeUnmount(() => clearInterval(timer));
       </label>
       <label class="field">
         <span>显示名称（可选）</span>
-        <input v-model="form.displayName" class="input" maxlength="32" placeholder="默认同用户名" />
+        <input v-model="form.displayName" class="input" maxlength="32" placeholder="不填就用用户名" />
       </label>
       <label class="field">
         <span>邮箱</span>
@@ -122,12 +122,12 @@ onBeforeUnmount(() => clearInterval(timer));
             inputmode="numeric"
             autocomplete="one-time-code"
             maxlength="6"
-            placeholder="6 位数字"
+            placeholder="邮件里的 6 位数字"
             required
             aria-label="邮箱验证码"
           />
           <button class="btn btn-plain" type="button" :disabled="sending || countdown > 0" @click="sendCode">
-            {{ sending ? '发送中…' : countdown > 0 ? `${countdown} 秒后重发` : '发送验证码' }}
+            {{ sending ? '正在发送…' : countdown > 0 ? `${countdown} 秒后重发` : '发送验证码' }}
           </button>
         </div>
         <small v-if="notice" class="success-text">{{ notice }}</small>
@@ -147,12 +147,12 @@ onBeforeUnmount(() => clearInterval(timer));
       </div>
       <p v-if="error" class="error-text">{{ error }}</p>
       <button class="btn" type="submit" :disabled="busy" style="width: 100%; justify-content: center">
-        {{ busy ? '注册中…' : '注册' }}
+        {{ busy ? '正在注册…' : '注册' }}
       </button>
     </form>
     <p class="muted" style="font-size: 13px; margin-bottom: 0">
       已有账号？<router-link :to="{ name: 'login', query: route.query.redirect ? { redirect: route.query.redirect } : {} }">去登录</router-link>。
-      本站暂未启用 HTTPS，请不要使用与其他网站相同的密码。
+      提醒一下：本站还没启用 HTTPS，别用你在其他网站用过的密码。
     </p>
   </div>
 </template>

@@ -38,7 +38,7 @@ export function createApp({
   app.use('/api/ai', aiRouter(db, config, llm));
   app.use('/api/admin', requireAdmin, adminRouter(db, config));
   app.use('/api', (req, res) => sendError(res, 404, 'NOT_FOUND', '接口不存在'));
-  app.use((req, res) => sendError(res, 404, 'NOT_FOUND', '资源不存在'));
+  app.use((req, res) => sendError(res, 404, 'NOT_FOUND', '找不到你要的内容'));
   app.use(errorHandler);
   return app;
 }

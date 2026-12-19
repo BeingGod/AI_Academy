@@ -18,7 +18,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   try {
     res = await fetch(`/api${path}`, options);
   } catch {
-    throw new ApiError(0, 'NETWORK_ERROR', '无法连接服务器，请检查网络后重试');
+    throw new ApiError(0, 'NETWORK_ERROR', '连不上服务器，检查一下网络再试试');
   }
   let data = null;
   try {
@@ -28,7 +28,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   }
   if (!res.ok) {
     if (!data?.error && UNAVAILABLE.has(res.status)) {
-      throw new ApiError(res.status, 'SERVICE_UNAVAILABLE', '服务器暂时不可用，请稍后重试');
+      throw new ApiError(res.status, 'SERVICE_UNAVAILABLE', '服务器暂时出了点问题，请稍后再试');
     }
     const error = new ApiError(res.status, data?.error?.code ?? `HTTP_${res.status}`, data?.error?.message ?? `请求失败（${res.status}）`);
     if (data?.error?.retryAt) error.retryAt = data.error.retryAt;

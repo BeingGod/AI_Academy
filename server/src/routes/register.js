@@ -21,7 +21,7 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
 const hashCode = (email, code) => crypto.createHash('sha256').update(`${PURPOSE}:${email}:${code}`).digest('hex');
-const invalidCode = () => badRequest('验证码错误或已失效，请重新获取', 'CODE_INVALID');
+const invalidCode = () => badRequest('验证码不对或者已经过期了，请重新获取一个', 'CODE_INVALID');
 
 function sameHash(a, b) {
   const left = Buffer.from(a, 'hex');
@@ -46,7 +46,7 @@ export function registerRouter(db, config, mailer) {
     });
 
   function ensureOpen(req, res, next) {
-    if (!available()) return next(forbidden('注册暂未开放，请联系管理员', 'REGISTRATION_CLOSED'));
+    if (!available()) return next(forbidden('现在还不能自己注册，请联系管理员', 'REGISTRATION_CLOSED'));
     const honeypot = req.body?.website;
     if (honeypot !== undefined && honeypot !== '') return next(badRequest('请求无效'));
     return next();
@@ -63,7 +63,7 @@ export function registerRouter(db, config, mailer) {
   router.post(
     '/register/code',
     ensureOpen,
-    limiter(config.emailCodeRateLimit, '验证码发送过于频繁，请 1 小时后再试'),
+    limiter(config.emailCodeRateLimit, '验证码发得太频繁了，请 1 小时后再试'),
     async (req, res) => {
       const email = validateEmail(req.body?.email);
       const now = Date.now();
@@ -79,11 +79,11 @@ export function registerRouter(db, config, mailer) {
         .prepare('SELECT COUNT(*) AS n FROM email_codes WHERE email = ? AND purpose = ? AND created_at > ?')
         .get(email, PURPOSE, now - HOUR_MS).n;
       if (hourly >= config.emailCodePerEmailHourly) {
-        throw new HttpError(429, 'TOO_MANY_REQUESTS', '该邮箱获取验证码次数过多，请 1 小时后再试');
+        throw new HttpError(429, 'TOO_MANY_REQUESTS', '这个邮箱获取验证码的次数太多了，请 1 小时后再试');
       }
       const daily = db.prepare('SELECT COUNT(*) AS n FROM email_codes WHERE created_at > ?').get(now - DAY_MS).n;
       if (daily >= config.emailCodeDailyCap) {
-        throw new HttpError(503, 'DAILY_CAP_REACHED', '今日验证码发送量已达上限，请明天再试');
+        throw new HttpError(503, 'DAILY_CAP_REACHED', '今天能发的验证码已经发完了，明天再来吧');
       }
 
       const registered = Boolean(findUserByEmail(db, email));
@@ -109,11 +109,11 @@ export function registerRouter(db, config, mailer) {
       } catch (error) {
         db.prepare('DELETE FROM email_codes WHERE id = ?').run(id);
         console.error(`验证码邮件发送失败：${error.message}`);
-        throw new HttpError(502, 'MAIL_FAILED', '验证码发送失败，请检查邮箱地址或稍后重试');
+        throw new HttpError(502, 'MAIL_FAILED', '验证码没发出去，检查一下邮箱地址，或者稍后再试');
       }
       res.json({
         ok: true,
-        message: '验证码已发送，请查收邮件（如未收到请检查垃圾邮件）',
+        message: '验证码已经发到你的邮箱了，没收到的话看看垃圾邮件',
         cooldown: config.emailCodeCooldownMs / 1000,
       });
     },
@@ -122,7 +122,7 @@ export function registerRouter(db, config, mailer) {
   router.post(
     '/register',
     ensureOpen,
-    limiter(config.registerRateLimit, '注册尝试过于频繁，请 1 小时后再试'),
+    limiter(config.registerRateLimit, '注册试得太频繁了，请 1 小时后再试'),
     async (req, res) => {
       const body = req.body ?? {};
       const username = validateNewUsername(body.username);
@@ -132,7 +132,7 @@ export function registerRouter(db, config, mailer) {
       const email = validateEmail(body.email);
       const code = validateEmailCode(body.code);
       const password = validateNewPassword(body.password, username);
-      if (findUserByUsername(db, username)) throw new HttpError(409, 'USERNAME_TAKEN', '用户名已被占用，请换一个');
+      if (findUserByUsername(db, username)) throw new HttpError(409, 'USERNAME_TAKEN', '这个用户名已经有人用了，换一个吧');
 
       const now = Date.now();
       const row = db
@@ -151,7 +151,7 @@ export function registerRouter(db, config, mailer) {
           row.id,
         );
         const left = config.emailCodeMaxAttempts - attempts;
-        throw left > 0 ? badRequest(`验证码错误，还可尝试 ${left} 次`, 'CODE_INVALID') : invalidCode();
+        throw left > 0 ? badRequest(`验证码不对，还可以再试 ${left} 次`, 'CODE_INVALID') : invalidCode();
       }
 
       const passwordHash = await hashPassword(password);

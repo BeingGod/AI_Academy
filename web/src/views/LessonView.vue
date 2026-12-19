@@ -75,7 +75,7 @@ async function toggle(kind) {
     if (kind === 'done') await setCompleted(courseSlug.value, lessonSlug.value, !completed.value);
     else await setBookmarked(courseSlug.value, lessonSlug.value, !bookmarked.value);
   } catch (err) {
-    actionError.value = err.status === 401 ? '登录已过期，请重新登录' : err.message;
+    actionError.value = err.status === 401 ? '登录状态过期了，请重新登录一下' : err.message;
   } finally {
     busy.value = false;
   }
@@ -113,13 +113,13 @@ async function toggle(kind) {
         <div v-html="lesson.html" @click="onContentClick"></div>
         <div class="lesson-actions">
           <button class="btn" :class="{ 'btn-plain': !completed }" type="button" :disabled="busy" @click="toggle('done')">
-            {{ completed ? '✓ 已学完' : '标记为已学完（+10 经验）' }}
+            {{ completed ? '✓ 已学完' : '这章我学完了（+10 经验）' }}
           </button>
           <button class="btn btn-plain" :class="{ active: bookmarked }" type="button" :disabled="busy" @click="toggle('bookmark')">
             {{ bookmarked ? '★ 已收藏' : '☆ 收藏' }}
           </button>
           <button v-if="aiState.enabled" class="btn btn-ai" type="button" @click="openAiChat">🤖 有疑问？问 AI</button>
-          <span v-if="!session.user && session.ready" class="muted" style="font-size: 13px">登录后可记录学习进度</span>
+          <span v-if="!session.user && session.ready" class="muted" style="font-size: 13px">登录后就能记住你学到哪儿了</span>
           <span v-if="actionError" class="error-text" style="font-size: 13px">{{ actionError }}</span>
         </div>
       </article>
@@ -132,7 +132,7 @@ async function toggle(kind) {
           <small>下一节 »</small>{{ lesson.next.title }}
         </router-link>
         <router-link v-else :to="`/${course.slug}`" class="next boss">
-          <small>本关章节已读完 »</small>🏁 去闯关
+          <small>这一关的章节都读完了 »</small>🏁 去闯关
         </router-link>
       </nav>
     </div>

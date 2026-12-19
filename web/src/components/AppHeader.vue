@@ -49,7 +49,7 @@ async function doLogout() {
         <router-link v-if="session.user?.role === 'admin'" to="/admin">管理后台</router-link>
       </nav>
       <form class="header-search" role="search" @submit.prevent="search">
-        <input v-model="keyword" type="search" placeholder="搜索章节，如 列表、DataFrame" maxlength="50" aria-label="搜索教程" />
+        <input v-model="keyword" type="search" placeholder="想学什么？比如 列表、DataFrame" maxlength="50" aria-label="搜索教程" />
         <button class="btn btn-sm" type="submit">搜索</button>
       </form>
       <div class="user-area">

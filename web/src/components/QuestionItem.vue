@@ -33,7 +33,7 @@ function optionClass(index) {
       <span v-if="number !== null" class="q-no">{{ number }}.</span>
       <div style="flex: 1; min-width: 0">
         <div class="q-body" v-html="question.questionHtml"></div>
-        <div v-if="question.type === 'multi'" class="muted small">（多选题，选出所有正确答案）</div>
+        <div v-if="question.type === 'multi'" class="muted small">（多选题，把正确的都选上）</div>
         <div class="options" role="group">
           <label v-for="(option, i) in question.options" :key="i" class="option" :class="optionClass(i)">
             <input
@@ -49,7 +49,7 @@ function optionClass(index) {
           </label>
         </div>
         <div v-if="result" class="feedback" :class="result.correct ? 'ok' : 'bad'">
-          <b :class="result.correct ? 'success-text' : 'error-text'">{{ result.correct ? '✓ 回答正确' : '✗ 回答错误' }}</b>
+          <b :class="result.correct ? 'success-text' : 'error-text'">{{ result.correct ? '✓ 答对了' : '✗ 答错了' }}</b>
           <div v-if="result.explanationHtml" v-html="result.explanationHtml"></div>
         </div>
       </div>

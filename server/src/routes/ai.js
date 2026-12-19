@@ -68,7 +68,7 @@ export function aiRouter(db, config, llm) {
   }
 
   function reserve(user, kind) {
-    if (!available()) throw new HttpError(503, 'AI_UNAVAILABLE', 'AI 助教暂未开放');
+    if (!available()) throw new HttpError(503, 'AI_UNAVAILABLE', 'AI 助教暂时还没开放');
     const quota = usage(user);
     if (quota.remaining === 0) throw new HttpError(429, 'AI_QUOTA_EXCEEDED', `今天的 ${quota.limit} 次 AI 提问已用完，明天再来吧`);
     const since = todayStart(Date.now());
@@ -160,7 +160,7 @@ export function aiRouter(db, config, llm) {
            FROM challenges ch JOIN courses c ON c.slug = ch.course_slug WHERE ch.course_slug = ? AND c.status = 'open'`,
         )
         .get(course);
-      if (!row) throw notFound('本关没有编程挑战');
+      if (!row) throw notFound('这一关没有编程挑战');
       task = [
         `【关卡】第 ${row.level} 关 ${row.course_title}`,
         `【编程挑战】${row.title}`,
@@ -172,7 +172,7 @@ export function aiRouter(db, config, llm) {
       const n = Number(body.n);
       if (!Number.isInteger(n) || n < 1) throw badRequest('实例编号不正确');
       const example = getExample(db, course, slug(body.lesson, '章节'), n);
-      if (!example) throw notFound('实例不存在');
+      if (!example) throw notFound('找不到这个实例');
       task = [
         `【章节】${example.course.title} › ${example.lesson.title}`,
         `【教程原始代码】（${example.lang}）\n${fence(example.code)}`,

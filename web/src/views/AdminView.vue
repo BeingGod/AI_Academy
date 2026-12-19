@@ -61,12 +61,12 @@ function toggleRole(user) {
 
 function toggleStatus(user) {
   const status = user.status === 'active' ? 'disabled' : 'active';
-  if (status === 'disabled' && !confirm(`确定禁用 ${user.username}？该用户会被立即登出。`)) return;
+  if (status === 'disabled' && !confirm(`确定要禁用 ${user.username} 吗？禁用后他会被立刻退出登录。`)) return;
   patch(user, { status }, `已${status === 'active' ? '启用' : '禁用'} ${user.username}`);
 }
 
 function resetPassword(user) {
-  const password = prompt(`为 ${user.username} 设置新密码（8–128 位）：`);
+  const password = prompt(`给 ${user.username} 设一个新密码（8–128 位）：`);
   if (password === null) return;
   patch(user, { password }, `已重置 ${user.username} 的密码`);
 }
@@ -99,7 +99,7 @@ onMounted(load);
       关卡 {{ index.courses }} 个，章节 {{ index.lessons }} 个，题目 {{ index.questions }} 道，编程挑战 {{ index.challenges }} 个；上次建索引：{{ formatTime(index.indexedAt) }}
     </p>
     <button class="btn" type="button" :disabled="busy" @click="reindex">重建索引</button>
-    <span class="muted" style="font-size: 13px; margin-left: 8px">修改 content/ 下的教程、题库后点这里，搜索和页面内容会更新。</span>
+    <span class="muted" style="font-size: 13px; margin-left: 8px">改了 content/ 里的教程或题库之后，点一下这里，搜索和页面内容就会更新。</span>
   </div>
 
   <div v-if="stats" class="card">
@@ -120,7 +120,7 @@ onMounted(load);
       </table>
     </div>
     <h3 style="font-size: 15px; margin: 18px 0 8px">正确率最低的题目（作答 ≥ 3 次）</h3>
-    <p v-if="!stats.hardestQuestions.length" class="muted small">暂无足够的作答数据。</p>
+    <p v-if="!stats.hardestQuestions.length" class="muted small">作答数据还不够多，暂时统计不出来。</p>
     <div v-else class="table-wrap">
       <table class="data-table">
         <thead><tr><th>关卡 / 题号</th><th>题目</th><th>正确率</th><th>作答次数</th></tr></thead>
@@ -140,7 +140,7 @@ onMounted(load);
     <h2 class="card-title">新建用户</h2>
     <form class="inline-form" @submit.prevent="createUser">
       <label class="field"><span>用户名</span><input v-model="form.username" class="input" required pattern="[A-Za-z0-9_]{3,32}" title="3–32 位字母、数字或下划线" /></label>
-      <label class="field"><span>显示名称</span><input v-model="form.displayName" class="input" maxlength="32" placeholder="默认同用户名" /></label>
+      <label class="field"><span>显示名称</span><input v-model="form.displayName" class="input" maxlength="32" placeholder="不填就用用户名" /></label>
       <label class="field"><span>初始密码</span><input v-model="form.password" class="input" type="password" autocomplete="new-password" minlength="8" maxlength="128" required /></label>
       <label class="field">
         <span>角色</span>
@@ -179,7 +179,7 @@ onMounted(load);
                 </button>
                 <button class="btn btn-plain btn-sm" type="button" style="margin-left: 4px" @click="resetPassword(user)">重置密码</button>
               </template>
-              <router-link v-else class="muted small" to="/me">本人（在「我的学习」中改密码）</router-link>
+              <router-link v-else class="muted small" to="/me">这是你自己（去「我的学习」改密码）</router-link>
             </td>
           </tr>
         </tbody>

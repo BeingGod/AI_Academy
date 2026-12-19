@@ -114,7 +114,7 @@ describe('邮箱验证码注册', () => {
     const body = form({ username: 'typo_user', email: 'typo@example.com' });
     const first = await ctx.client().post('/api/auth/register', { ...body, code: wrong });
     assert.equal(first.status, 400);
-    assert.match(first.body.error.message, /还可尝试 4 次/);
+    assert.match(first.body.error.message, /还可以再试 4 次/);
     for (let i = 0; i < 4; i += 1) await ctx.client().post('/api/auth/register', { ...body, code: wrong });
     const right = await ctx.client().post('/api/auth/register', { ...body, code });
     assert.equal(right.status, 400);

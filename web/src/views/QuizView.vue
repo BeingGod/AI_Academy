@@ -28,14 +28,14 @@ const levelQuizTo = computed(() => ({ name: 'quiz', params: { course: course.val
 const blocked = computed(() => {
   if (!course.value) return null;
   if (isSkip.value) {
-    if (course.value.level === 1) return { text: '第 1 关无需跳级，直接参加闯关测验即可。', to: levelQuizTo.value, label: '参加闯关测验' };
-    if (state.value?.unlocked) return { text: '本关已经解锁，无需跳级测验。', to: levelQuizTo.value, label: '参加闯关测验' };
+    if (course.value.level === 1) return { text: '第 1 关不用跳级，直接参加闯关测验就行。', to: levelQuizTo.value, label: '参加闯关测验' };
+    if (state.value?.unlocked) return { text: '这一关已经解锁了，不需要跳级测验。', to: levelQuizTo.value, label: '参加闯关测验' };
     return null;
   }
   if (state.value && !state.value.unlocked) {
     const prev = course.value.prevLevel;
     return {
-      text: `请先通过第 ${prev?.level} 关「${prev?.title}」再来挑战本关。已经有基础的话，可以参加跳级测验直接解锁。`,
+      text: `要先通过第 ${prev?.level} 关「${prev?.title}」，才能挑战这一关。如果你已经学过这些，可以参加跳级测验直接解锁。`,
       to: { ...levelQuizTo.value, query: { kind: 'skip' } },
       label: '参加跳级测验',
     };
@@ -52,11 +52,11 @@ async function load() {
   retryAt.value = null;
   try {
     course.value = await loadCourse(route.params.course);
-    if (course.value.status !== 'open') throw Object.assign(new Error('该关卡即将开放'), { status: 404 });
+    if (course.value.status !== 'open') throw Object.assign(new Error('这一关还在准备中，过段时间再来吧'), { status: 404 });
     setTitle(`${isSkip.value ? '跳级测验' : '闯关测验'} - 第 ${course.value.level} 关 ${course.value.title}`);
   } catch (err) {
     error.value = err;
-    setTitle(err.status === 404 ? '关卡不存在' : '加载失败');
+    setTitle(err.status === 404 ? '找不到这一关' : '加载失败');
   }
 }
 watch(() => [route.params.course, route.query.kind], load, { immediate: true });
@@ -84,7 +84,7 @@ async function start() {
 
 async function submit() {
   const missing = answers.value.length - answered.value;
-  if (missing && !confirm(`还有 ${missing} 题没有作答，确定交卷吗？`)) return;
+  if (missing && !confirm(`还有 ${missing} 道题没做，确定要交卷吗？`)) return;
   busy.value = true;
   actionError.value = '';
   try {
@@ -101,7 +101,7 @@ async function submit() {
 }
 
 function leaveGuard() {
-  if (attempt.value && !result.value) return confirm('测验还没交卷，离开后本次作答会丢失。确定离开吗？');
+  if (attempt.value && !result.value) return confirm('测验还没交卷，现在离开的话，这次的作答就没了。确定要离开吗？');
   return true;
 }
 onBeforeRouteLeave(leaveGuard);
@@ -130,22 +130,22 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload));
       <template v-else>
         <ul class="rules">
           <template v-if="isSkip">
-            <li>题目从{{ course.level === 2 ? '第 1 关' : `第 1 关到第 ${course.level - 1} 关` }}的闯关题库中随机抽取，共 10 题。</li>
-            <li>答对 90% 即视为前面各关全部通关（获得对应徽章），并解锁本关。</li>
+            <li>题目会从{{ course.level === 2 ? '第 1 关' : `第 1 关到第 ${course.level - 1} 关` }}的闯关题库里随机抽 10 道。</li>
+            <li>答对 90% 就算前面几关全部通关（对应的徽章也会发给你），并直接解锁这一关。</li>
           </template>
           <template v-else>
-            <li>从本关题库随机抽取 {{ course.quiz.size }} 题，答对 {{ course.quiz.pass }} 题即通过。</li>
-            <li v-if="course.challenge">测验通过后，再完成编程挑战「{{ course.challenge.title }}」即可通关。</li>
-            <li v-else>测验通过即通关，获得徽章「{{ course.badge }}」。</li>
+            <li>从这一关的题库里随机抽 {{ course.quiz.size }} 道题，答对 {{ course.quiz.pass }} 道就过。</li>
+            <li v-if="course.challenge">测验过了之后，再完成编程挑战「{{ course.challenge.title }}」就能通关。</li>
+            <li v-else>测验过了就直接通关，还能拿到徽章「{{ course.badge }}」。</li>
           </template>
-          <li>开始后 60 分钟内交卷有效；交卷后显示每题解析。</li>
-          <li>未通过需等待 10 分钟才能再次测验，每次题目都会重新抽取。</li>
+          <li>开始后 60 分钟内交卷才算数；交卷后能看到每道题的解析。</li>
+          <li>没通过的话要等 10 分钟才能再考，每次的题目都会重新抽。</li>
         </ul>
-        <p v-if="!isSkip && state?.quizPassed" class="success-text small">你已经通过了本关测验，可以再测一次巩固（不影响通关状态）。</p>
+        <p v-if="!isSkip && state?.quizPassed" class="success-text small">这一关的测验你已经过了。想巩固一下的话可以再测一次，不影响通关状态。</p>
         <button class="btn btn-lg" type="button" :disabled="busy" @click="start">开始测验</button>
         <router-link class="btn btn-lg btn-gray" style="margin-left: 8px" :to="`/${course.slug}`">返回关卡</router-link>
         <p v-if="actionError" class="error-text" style="margin-bottom: 0">
-          {{ actionError }}<template v-if="retryAt">（{{ formatTime(retryAt) }} 后可再试）</template>
+          {{ actionError }}<template v-if="retryAt">（{{ formatTime(retryAt) }} 之后可以再试）</template>
         </p>
       </template>
     </div>
@@ -155,14 +155,14 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload));
         <div class="result-head">
           <div class="score-big" :class="result.passed ? 'success-text' : 'error-text'">{{ result.score }}<small> / {{ result.total }}</small></div>
           <div style="flex: 1; min-width: 220px">
-            <h2 style="margin: 0 0 4px; font-size: 20px">{{ result.passed ? '🎉 测验通过！' : '还差一点，再接再厉' }}</h2>
+            <h2 style="margin: 0 0 4px; font-size: 20px">{{ result.passed ? '🎉 测验通过！' : '还差一点点，别灰心！' }}</h2>
             <div class="muted small">
-              及格线 {{ result.pass }} 题
+              答对 {{ result.pass }} 道就能过
               <template v-if="result.xpGained"> · 获得 {{ result.xpGained }} 经验</template>
-              <template v-if="!result.passed && result.retryAt"> · {{ formatTime(result.retryAt) }} 后可再次测验</template>
+              <template v-if="!result.passed && result.retryAt"> · {{ formatTime(result.retryAt) }} 之后可以再考</template>
             </div>
             <div v-if="result.passed && !isSkip && course.challenge && !state?.challengePassed" class="small" style="margin-top: 6px">
-              还差最后一步：完成编程挑战「{{ course.challenge.title }}」即可通关。
+              只差最后一步了：完成编程挑战「{{ course.challenge.title }}」就能通关。
             </div>
           </div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap">
@@ -189,7 +189,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload));
         />
       </div>
       <div v-if="!result" class="quiz-bar">
-        <span class="muted">已答 {{ answered }} / {{ attempt.questions.length }} · 答对 {{ attempt.pass }} 题通过</span>
+        <span class="muted">已经做了 {{ answered }} / {{ attempt.questions.length }} 题 · 答对 {{ attempt.pass }} 道就能过</span>
         <span v-if="actionError" class="error-text small">{{ actionError }}</span>
         <button class="btn" type="button" :disabled="busy" @click="submit">交卷</button>
       </div>

@@ -4,21 +4,21 @@ const USERNAME_RE = /^[A-Za-z0-9_]{3,32}$/;
 
 export function validateUsername(value) {
   if (typeof value !== 'string' || !USERNAME_RE.test(value)) {
-    throw badRequest('用户名须为 3–32 位字母、数字或下划线', 'INVALID_USERNAME');
+    throw badRequest('用户名只能用字母、数字或下划线，长度 3–32 位', 'INVALID_USERNAME');
   }
   return value;
 }
 
 export function validatePassword(value, label = '密码') {
   if (typeof value !== 'string' || value.length < 8 || value.length > 128) {
-    throw badRequest(`${label}长度须为 8–128 个字符`, 'INVALID_PASSWORD');
+    throw badRequest(`${label}长度要在 8–128 个字符之间`, 'INVALID_PASSWORD');
   }
   return value;
 }
 
 export function validateDisplayName(value) {
   const name = typeof value === 'string' ? value.trim() : '';
-  if (!name || [...name].length > 32) throw badRequest('显示名称须为 1–32 个字符', 'INVALID_DISPLAY_NAME');
+  if (!name || [...name].length > 32) throw badRequest('显示名称要在 1–32 个字符之间', 'INVALID_DISPLAY_NAME');
   return name;
 }
 
@@ -37,7 +37,7 @@ const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2
 export function validateEmail(value) {
   const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
   if (!email || email.length > 254 || !EMAIL_RE.test(email) || email.split('@')[0].length > 64) {
-    throw badRequest('请输入有效的邮箱地址', 'INVALID_EMAIL');
+    throw badRequest('邮箱地址好像不对，再检查一下', 'INVALID_EMAIL');
   }
   return email;
 }
@@ -50,7 +50,7 @@ const RESERVED_USERNAMES = new Set([
 export function validateNewUsername(value) {
   const username = validateUsername(value);
   if (RESERVED_USERNAMES.has(username.toLowerCase())) {
-    throw badRequest('该用户名为系统保留，请换一个', 'RESERVED_USERNAME');
+    throw badRequest('这个用户名是系统保留的，换一个吧', 'RESERVED_USERNAME');
   }
   return username;
 }
@@ -67,10 +67,10 @@ export function validateNewPassword(value, username) {
   const password = validatePassword(value);
   const lower = password.toLowerCase();
   if (WEAK_PASSWORDS.has(lower) || /^(.)\1+$/.test(password)) {
-    throw badRequest('密码过于简单，请换一个更难猜的密码', 'WEAK_PASSWORD');
+    throw badRequest('这个密码太简单了，换一个不容易被猜到的吧', 'WEAK_PASSWORD');
   }
   if (username && lower.includes(username.toLowerCase())) {
-    throw badRequest('密码不能包含用户名', 'WEAK_PASSWORD');
+    throw badRequest('密码里不能包含用户名', 'WEAK_PASSWORD');
   }
   return password;
 }

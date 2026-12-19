@@ -48,7 +48,7 @@ async function removeBookmark(item) {
 async function changePassword() {
   pwdMsg.value = { ok: false, text: '' };
   if (pwd.value.newPassword !== pwd.value.confirm) {
-    pwdMsg.value = { ok: false, text: '两次输入的新密码不一致' };
+    pwdMsg.value = { ok: false, text: '两次输入的新密码不一样，再检查一下' };
     return;
   }
   pwdBusy.value = true;
@@ -58,7 +58,7 @@ async function changePassword() {
       body: { oldPassword: pwd.value.oldPassword, newPassword: pwd.value.newPassword },
     });
     pwd.value = { oldPassword: '', newPassword: '', confirm: '' };
-    pwdMsg.value = { ok: true, text: '密码已修改，其他设备上的登录已失效' };
+    pwdMsg.value = { ok: true, text: '密码改好了，其他设备上的登录已经自动退出' };
   } catch (err) {
     pwdMsg.value = { ok: false, text: err.message };
   } finally {
@@ -96,7 +96,7 @@ onMounted(load);
         <div class="badge-medal" :class="{ locked: !levelState(level.slug)?.passed }">{{ level.level }}</div>
         <b>{{ level.badge }}</b>
         <span v-if="levelState(level.slug)?.passed">{{ formatTime(levelState(level.slug).passedAt).split(' ')[0] }} 获得</span>
-        <span v-else>第 {{ level.level }} 关通关</span>
+        <span v-else>通过第 {{ level.level }} 关获得</span>
       </div>
     </div>
   </div>
@@ -115,12 +115,12 @@ onMounted(load);
             <td>
               <span v-if="levelState(level.slug)?.quizPassed" class="success-text">✓ 通过</span>
               <span v-else-if="levelState(level.slug)?.quizBest !== null && levelState(level.slug)?.quizBest !== undefined" class="muted">最好 {{ levelState(level.slug).quizBest }} 分</span>
-              <span v-else class="muted">未参加</span>
+              <span v-else class="muted">还没考</span>
             </td>
             <td>
               <template v-if="level.hasChallenge">
                 <span v-if="levelState(level.slug)?.challengePassed" class="success-text">✓ 完成</span>
-                <span v-else class="muted">未完成</span>
+                <span v-else class="muted">还没完成</span>
               </template>
               <span v-else class="muted">—</span>
             </td>
@@ -133,7 +133,7 @@ onMounted(load);
 
   <div class="card">
     <h2 class="card-title">我的收藏</h2>
-    <p v-if="!bookmarks.length" class="muted">还没有收藏任何章节。</p>
+    <p v-if="!bookmarks.length" class="muted">还没有收藏章节。看到有用的章节，点一下「☆ 收藏」，以后就能在这里快速找到。</p>
     <div v-else class="table-wrap">
       <table class="data-table">
         <thead><tr><th>章节</th><th>关卡</th><th>收藏时间</th><th></th></tr></thead>

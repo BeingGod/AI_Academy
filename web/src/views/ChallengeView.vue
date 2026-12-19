@@ -57,7 +57,7 @@ async function load() {
     setTitle(`编程挑战：${data.challenge.title} - 第 ${courseData.level} 关`);
   } catch (err) {
     error.value = err;
-    setTitle(err.status === 404 ? '挑战不存在' : '加载失败');
+    setTitle(err.status === 404 ? '找不到这个挑战' : '加载失败');
   }
 }
 watch(slug, load, { immediate: true });
@@ -76,7 +76,7 @@ async function execute(withTest) {
   logs.value = [];
   python ??= new PythonRunner({ onStatus: (status, detail) => (pyStatus.value = { status, detail }) });
   running.value = true;
-  log('system', withTest ? '▶ 运行你的代码，然后执行测试用例…' : '▶ 运行你的代码（不执行测试）…');
+  log('system', withTest ? '▶ 先运行你的代码，再跑一遍测试用例…' : '▶ 运行你的代码（这次不跑测试）…');
   try {
     const result = await python.run(code.value, (stream, text) => log(stream, text.replace(/\n$/, '')), {
       test: withTest ? challenge.value.test : '',
@@ -85,19 +85,19 @@ async function execute(withTest) {
     });
     if (result.ok) {
       if (withTest) {
-        log('pass', '✅ 全部测试通过！');
+        log('pass', '✅ 全部测试通过，太棒了！');
         await submitPass();
       } else {
-        log('system', '（运行结束。点「提交测试」检查是否通过全部测试用例）');
+        log('system', '（运行完了。想知道能不能过关，就点「提交测试」跑一遍测试用例）');
       }
     } else if (result.phase === 'test') {
-      log('error', `❌ 测试未通过：${lastLine(result.error).replace(/^AssertionError:?\s*/, '') || '断言失败'}`);
-      log('system', '提示：先点「运行」检查输出，再对照题目要求修改代码。');
+      log('error', `❌ 测试没通过：${lastLine(result.error).replace(/^AssertionError:?\s*/, '') || '断言失败'}`);
+      log('system', '提示：先点「运行」看看输出对不对，再对照题目要求改改代码。');
     } else {
       log('error', result.error);
     }
   } catch (err) {
-    log('error', `Python 环境加载失败：${err.message}`);
+    log('error', `Python 环境没加载成功：${err.message}`);
   } finally {
     running.value = false;
   }
@@ -105,11 +105,11 @@ async function execute(withTest) {
 
 async function submitPass() {
   if (!session.user) {
-    log('info', '登录后再次提交，即可记录通关进度。');
+    log('info', '登录后再提交一次，就能记下你的通关进度。');
     return;
   }
   if (state.value && !state.value.unlocked) {
-    log('info', '本关尚未解锁：通过上一关后再提交即可记录。');
+    log('info', '这一关还没解锁：先通过上一关，再提交就能记下来。');
     return;
   }
   try {
@@ -117,10 +117,10 @@ async function submitPass() {
     applyGameState(data.state);
     passInfo.value = data;
     challenge.value = { ...challenge.value, passed: true, passedAt: challenge.value.passedAt ?? Date.now() };
-    log('info', '已记录：编程挑战完成。');
+    log('info', '已经帮你记下来了：编程挑战完成！');
     showBadge.value = data.newBadges.length > 0;
   } catch (err) {
-    log('error', `记录失败：${err.message}`);
+    log('error', `没能记下来：${err.message}`);
   }
 }
 
@@ -129,7 +129,7 @@ function stop() {
 }
 
 function reset() {
-  if (!challenge.value || !confirm('恢复为初始代码？当前代码会被覆盖。')) return;
+  if (!challenge.value || !confirm('要恢复成初始代码吗？你现在写的代码会被覆盖。')) return;
   code.value = challenge.value.starter;
 }
 
@@ -151,9 +151,9 @@ onBeforeUnmount(() => python?.dispose());
       <button class="btn btn-sm" type="button" :disabled="running" @click="execute(true)">提交测试</button>
     </div>
     <div v-if="challenge.passed" class="pass-banner">
-      ✓ 你已完成本挑战<template v-if="challenge.passedAt">（{{ formatTime(challenge.passedAt) }}）</template>
+      ✓ 这个挑战你已经完成了<template v-if="challenge.passedAt">（{{ formatTime(challenge.passedAt) }}）</template>
       <router-link v-if="state?.passed && course.nextLevel" :to="`/${course.nextLevel.slug}`">{{ course.nextLevel.status === 'open' ? `前往第 ${course.nextLevel.level} 关 »` : `第 ${course.nextLevel.level} 关即将开放 »` }}</router-link>
-      <router-link v-else-if="!state?.quizPassed" :to="{ name: 'quiz', params: { course: course.slug } }">还差闯关测验 »</router-link>
+      <router-link v-else-if="!state?.quizPassed" :to="{ name: 'quiz', params: { course: course.slug } }">还差一个闯关测验 »</router-link>
     </div>
     <div class="try-panes challenge-panes">
       <section class="try-pane">
@@ -161,18 +161,18 @@ onBeforeUnmount(() => python?.dispose());
         <div class="challenge-desc article">
           <h1>{{ challenge.title }}</h1>
           <div v-html="challenge.html"></div>
-          <p class="muted small">「运行」只执行你的代码；「提交测试」会在你的代码之后运行测试用例，全部通过即完成挑战。代码会自动保存在本浏览器。</p>
+          <p class="muted small">「运行」只跑你自己的代码；「提交测试」会在你的代码后面跑测试用例，全部通过就算完成。代码会自动存在这个浏览器里，刷新也不会丢。</p>
         </div>
       </section>
       <div class="challenge-right">
         <section class="try-pane">
-          <div class="pane-head"><span>代码（Python）</span><span>可直接修改</span></div>
+          <div class="pane-head"><span>代码（Python）</span><span>直接改就行</span></div>
           <CodeEditor v-model="code" lang="python" @run="execute(false)" />
         </section>
         <section class="try-pane">
           <div class="pane-head"><span>输出</span></div>
           <div ref="consoleEl" class="console full">
-            <div v-if="!logs.length" class="system">点击「运行」或「提交测试」，结果显示在这里</div>
+            <div v-if="!logs.length" class="system">点「运行」或「提交测试」，结果会显示在这里</div>
             <template v-for="(item, i) in logs" :key="i">
               <img v-if="item.level === 'image'" :src="item.src" alt="图表输出" />
               <div v-else :class="item.level">{{ item.text }}</div>
