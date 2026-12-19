@@ -5,7 +5,7 @@ import { transaction } from '../db.js';
 import { badRequest, forbidden, HttpError, sendError } from '../http.js';
 import { hashPassword } from '../auth/password.js';
 import { publicUser } from '../auth/middleware.js';
-import { createSession, setSessionCookie } from '../auth/sessions.js';
+import { setTokenCookie, signToken } from '../auth/jwt.js';
 import {
   validateDisplayName,
   validateEmail,
@@ -155,7 +155,7 @@ export function registerRouter(db, config, mailer) {
       }
 
       const passwordHash = await hashPassword(password);
-      const { user, session } = transaction(db, () => {
+      const user = transaction(db, () => {
         const consumed = db
           .prepare('UPDATE email_codes SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL')
           .run(Date.now(), row.id).changes;
@@ -170,12 +170,9 @@ export function registerRouter(db, config, mailer) {
         });
         const loginAt = Date.now();
         db.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').run(loginAt, created.id);
-        return {
-          user: { ...created, last_login_at: loginAt },
-          session: createSession(db, created.id, config.sessionTtlDays),
-        };
+        return { ...created, last_login_at: loginAt };
       });
-      setSessionCookie(res, session.token, session.expiresAt, config);
+      setTokenCookie(res, signToken(user, config), config);
       res.status(201).json({ user: publicUser(user) });
     },
   );

@@ -69,9 +69,9 @@
 
 | 表 | 主要字段 | 说明 |
 |---|---|---|
-| `users` | `id`、`username`（唯一，不区分大小写）、`display_name`、`password_hash`、`role`（user/admin）、`status`（active/disabled）、`failed_logins`、`locked_until`、`created_at`、`last_login_at`、`email`（可空，非空时唯一，不区分大小写）、`registered_via`（admin/self） | 用户 |
+| `users` | `id`、`username`（唯一，不区分大小写）、`display_name`、`password_hash`、`role`（user/admin）、`status`（active/disabled）、`failed_logins`、`locked_until`、`created_at`、`last_login_at`、`email`（可空，非空时唯一，不区分大小写）、`registered_via`（admin/self）、`token_version`（令牌版本，加 1 即让该用户已签发的 JWT 全部失效） | 用户 |
 | `email_codes` | `id`、`email`、`purpose`、`code_hash`、`ip`、`created_at`、`expires_at`、`attempts`、`consumed_at` | 邮箱验证码（只存哈希，超过 1 天的记录定时清理） |
-| `sessions` | `id`（会话令牌的 SHA-256）、`user_id`、`created_at`、`expires_at` | 登录会话 |
+| `revoked_tokens` | `jti`、`expires_at` | 已退出登录的 JWT（到期后定时清理） |
 | `courses` | `slug`、`title`、`category`（阶段名）、`stage_summary`、`level`（关卡序号）、`icon`、`color`、`summary`、`badge`、`runner`、`status`（open/soon）、`outline`（JSON）、`quiz_size`、`quiz_pass`、`position` | 关卡（来自 `content/courses.json`） |
 | `lessons` | `id`、`course_slug`、`slug`、`title`、`position`、`html`、`text`、`examples`（JSON）、`source_path`、`source_hash`、`indexed_at` | 章节（来自 Markdown） |
 | `lessons_fts` | FTS5 虚拟表（`title`、`text`，`trigram` 分词） | 全文检索 |
@@ -105,7 +105,9 @@
   - 发信失败时返回 502，并删除这条记录，不占用冷却时间。
 - **发信**：nodemailer 经 SMTP（SSL 465）发送；SMTP 账号与授权码只写在 workstation 的 `.env`（权限 600）中。未配置发信邮箱或设置 `REGISTRATION_ENABLED=false` 时，注册关闭，前端隐藏注册入口。
 - **密码**：Node 内置 `scrypt`（随机 16 字节盐）哈希存储；长度 8–128；用户名 3–32 位字母、数字、下划线。
-- **会话**：登录成功生成 32 字节随机令牌，写入 `HttpOnly`、`SameSite=Lax` 的 Cookie `sid`，有效期 7 天；数据库只存令牌的 SHA-256。退出、改密、被禁用、被重置密码时删除该用户相关会话。
+- **登录令牌（JWT）**：登录或注册成功后签发 HS256 JWT，声明为 `sub`（用户编号）、`tv`（令牌版本）、`jti`（令牌编号）、`iat`、`exp`，有效期 7 天（`JWT_TTL_DAYS`）。令牌写入 `HttpOnly`、`SameSite=Lax` 的 Cookie `token`，前端脚本读不到；API 也接受 `Authorization: Bearer <JWT>`。签名密钥取 `JWT_SECRET`，未设置时自动生成并保存在数据库 `meta` 表。
+  - 校验：只接受 `alg=HS256`、`typ=JWT`，签名用常量时间比较，并检查 `exp`；通过后再查用户，要求账号为启用状态、`tv` 与用户当前 `token_version` 一致、`jti` 未被吊销。
+  - 失效：退出登录时把该令牌的 `jti` 记入 `revoked_tokens`；改密、被禁用、被重置密码时 `token_version` 加 1，该用户已签发的令牌全部失效（改密的当前设备会拿到新令牌）。
 - **防暴力破解**：登录接口按 IP 限流（15 分钟 10 次）；同一账号连续失败 5 次锁定 15 分钟。登录失败统一提示「用户名或密码错误」。
 - **CSRF**：除 `SameSite=Lax` 外，所有写操作要求 `Content-Type: application/json`，且如带 `Origin` 头必须与站点同源。
 - **权限**：未登录访问需要登录的接口返回 401；非管理员访问管理接口返回 403。管理员不能禁用或降级自己。

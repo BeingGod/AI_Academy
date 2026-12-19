@@ -1,5 +1,5 @@
 import { createApp } from './app.js';
-import { pruneExpiredSessions } from './auth/sessions.js';
+import { pruneRevokedTokens } from './auth/jwt.js';
 import { loadConfig } from './config.js';
 import { reindex } from './content/indexer.js';
 import { openDatabase } from './db.js';
@@ -18,7 +18,7 @@ try {
   console.error(`教程索引失败，继续使用已有索引：${error.message}`);
 }
 const prune = () => {
-  pruneExpiredSessions(db);
+  pruneRevokedTokens(db);
   pruneEmailCodes(db);
 };
 prune();

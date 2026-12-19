@@ -29,9 +29,9 @@ export class Client {
     for (const cookie of setCookie) {
       const [pair] = cookie.split(';');
       const index = pair.indexOf('=');
-      if (pair.slice(0, index) === 'sid') {
+      if (pair.slice(0, index) === 'token') {
         const value = pair.slice(index + 1);
-        this.cookie = value ? `sid=${value}` : null;
+        this.cookie = value ? `token=${value}` : null;
       }
     }
     let json = null;

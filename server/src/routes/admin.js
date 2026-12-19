@@ -3,7 +3,7 @@ import { transaction } from '../db.js';
 import { badRequest, HttpError, notFound } from '../http.js';
 import { hashPassword } from '../auth/password.js';
 import { publicUser } from '../auth/middleware.js';
-import { deleteUserSessions } from '../auth/sessions.js';
+import { revokeUserTokens } from '../auth/jwt.js';
 import {
   validateDisplayName,
   validatePassword,
@@ -66,7 +66,7 @@ export function adminRouter(db, config) {
         ...columns.map((column) => updates[column]),
         user.id,
       );
-      if (updates.status === 'disabled' || updates.password_hash) deleteUserSessions(db, user.id);
+      if (updates.status === 'disabled' || updates.password_hash) revokeUserTokens(db, user.id);
     });
     res.json({ user: adminUser(findUserById(db, user.id)) });
   });

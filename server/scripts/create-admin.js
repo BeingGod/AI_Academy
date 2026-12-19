@@ -1,7 +1,7 @@
 import readline from 'node:readline';
 import { hashPassword } from '../src/auth/password.js';
 import { validatePassword, validateUsername } from '../src/auth/validation.js';
-import { deleteUserSessions } from '../src/auth/sessions.js';
+import { revokeUserTokens } from '../src/auth/jwt.js';
 import { loadConfig } from '../src/config.js';
 import { openDatabase } from '../src/db.js';
 import { createUser, findUserByUsername } from '../src/users.js';
@@ -55,7 +55,7 @@ try {
     db.prepare(
       `UPDATE users SET password_hash = ?, role = 'admin', status = 'active', failed_logins = 0, locked_until = NULL WHERE id = ?`,
     ).run(passwordHash, existing.id);
-    deleteUserSessions(db, existing.id);
+    revokeUserTokens(db, existing.id);
     console.log(`已重置管理员 ${existing.username} 的密码`);
   } else {
     createUser(db, { username, displayName: username, passwordHash, role: 'admin' });

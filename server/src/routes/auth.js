@@ -4,13 +4,7 @@ import { transaction } from '../db.js';
 import { badRequest, forbidden, HttpError, sendError } from '../http.js';
 import { burnPasswordCheck, hashPassword, verifyPassword } from '../auth/password.js';
 import { publicUser, requireUser } from '../auth/middleware.js';
-import {
-  clearSessionCookie,
-  createSession,
-  deleteSession,
-  deleteUserSessions,
-  setSessionCookie,
-} from '../auth/sessions.js';
+import { clearTokenCookie, revokeToken, revokeUserTokens, setTokenCookie, signToken } from '../auth/jwt.js';
 import { validatePassword } from '../auth/validation.js';
 import { findUserById, findUserByUsername } from '../users.js';
 
@@ -59,14 +53,13 @@ export function authRouter(db, config) {
       now,
       user.id,
     );
-    const session = createSession(db, user.id, config.sessionTtlDays);
-    setSessionCookie(res, session.token, session.expiresAt, config);
+    setTokenCookie(res, signToken(user, config), config);
     res.json({ user: publicUser({ ...user, last_login_at: now }) });
   });
 
   router.post('/logout', requireUser, (req, res) => {
-    deleteSession(db, req.sessionToken);
-    clearSessionCookie(res, config);
+    revokeToken(db, req.tokenClaims);
+    clearTokenCookie(res, config);
     res.json({ ok: true });
   });
 
@@ -83,12 +76,12 @@ export function authRouter(db, config) {
       throw badRequest('当前密码不对，再检查一下', 'WRONG_PASSWORD');
     }
     const passwordHash = await hashPassword(newPassword);
-    const session = transaction(db, () => {
+    const updated = transaction(db, () => {
       db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(passwordHash, user.id);
-      deleteUserSessions(db, user.id);
-      return createSession(db, user.id, config.sessionTtlDays);
+      revokeUserTokens(db, user.id);
+      return findUserById(db, user.id);
     });
-    setSessionCookie(res, session.token, session.expiresAt, config);
+    setTokenCookie(res, signToken(updated, config), config);
     res.json({ ok: true });
   });
 

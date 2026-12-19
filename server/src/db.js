@@ -172,6 +172,14 @@ const MIGRATIONS = [
   CREATE INDEX ai_requests_user ON ai_requests(user_id, created_at);
   CREATE INDEX ai_requests_created ON ai_requests(created_at);
   `,
+  `
+  ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0;
+  CREATE TABLE revoked_tokens (
+    jti TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL
+  );
+  DROP TABLE sessions;
+  `,
 ];
 
 export function openDatabase(file) {

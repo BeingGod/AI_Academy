@@ -1,5 +1,13 @@
 import { forbidden, HttpError, unauthorized } from '../http.js';
-import { clearSessionCookie, findSessionUser, readCookie, SESSION_COOKIE } from './sessions.js';
+import {
+  clearLegacyCookie,
+  clearTokenCookie,
+  findTokenUser,
+  readBearer,
+  readCookie,
+  TOKEN_COOKIE,
+  verifyToken,
+} from './jwt.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -36,18 +44,21 @@ export function csrfGuard(req, res, next) {
   return next();
 }
 
-export function sessionMiddleware(db, config) {
+export function authMiddleware(db, config) {
   return (req, res, next) => {
     req.user = null;
-    req.sessionToken = null;
-    const token = readCookie(req, SESSION_COOKIE);
+    req.tokenClaims = null;
+    clearLegacyCookie(req, res, config);
+    const bearer = readBearer(req);
+    const token = bearer ?? readCookie(req, TOKEN_COOKIE);
     if (!token) return next();
-    const user = findSessionUser(db, token);
+    const claims = verifyToken(token, config.jwtSecret);
+    const user = claims && findTokenUser(db, claims);
     if (user) {
       req.user = user;
-      req.sessionToken = token;
-    } else {
-      clearSessionCookie(res, config);
+      req.tokenClaims = claims;
+    } else if (!bearer) {
+      clearTokenCookie(res, config);
     }
     return next();
   };

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
+import { getMeta } from '../src/db.js';
 import { addUser, loginAs, startServer } from './helpers.js';
 
 describe('登录鉴权', () => {
@@ -8,6 +10,7 @@ describe('登录鉴权', () => {
     ctx = await startServer();
     await addUser(ctx.db, { username: 'alice', password: 'alice-pass-1' });
     await addUser(ctx.db, { username: 'locky', password: 'locky-pass-1' });
+    await addUser(ctx.db, { username: 'jwt_user', password: 'jwt-pass-1' });
   });
   after(() => ctx.close());
 
@@ -99,6 +102,62 @@ describe('登录鉴权', () => {
     const locked = await ctx.client().post('/api/auth/login', { username: 'locky', password: 'locky-pass-1' });
     assert.equal(locked.status, 429);
     assert.equal(locked.body.error.code, 'ACCOUNT_LOCKED');
+  });
+
+  const b64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const forge = (header, claims, secret) => {
+    const unsigned = `${b64(header)}.${b64(claims)}`;
+    const signature = secret ? crypto.createHmac('sha256', secret).update(unsigned).digest('base64url') : '';
+    return `${unsigned}.${signature}`;
+  };
+  const tokenOf = (client) => client.cookie.slice('token='.length);
+  const bearerMe = (token) => ctx.client().get('/api/auth/me', { authorization: `Bearer ${token}` });
+
+  test('JWT：令牌为 HS256 三段式，载荷只含用户编号与有效期等声明', async () => {
+    const client = await loginAs(ctx, 'jwt_user', 'jwt-pass-1');
+    const [header, payload, signature] = tokenOf(client).split('.');
+    assert.deepEqual(JSON.parse(Buffer.from(header, 'base64url')), { alg: 'HS256', typ: 'JWT' });
+    const claims = JSON.parse(Buffer.from(payload, 'base64url'));
+    assert.deepEqual(Object.keys(claims).sort(), ['exp', 'iat', 'jti', 'sub', 'tv']);
+    assert.equal(claims.exp - claims.iat, 7 * 24 * 60 * 60);
+    assert.ok(signature.length > 0);
+  });
+
+  test('JWT：支持 Authorization: Bearer 请求头', async () => {
+    const client = await loginAs(ctx, 'jwt_user', 'jwt-pass-1');
+    assert.equal((await bearerMe(tokenOf(client))).body.user.username, 'jwt_user');
+  });
+
+  test('JWT：篡改、alg=none、过期、错误密钥的令牌一律无效', async () => {
+    const client = await loginAs(ctx, 'jwt_user', 'jwt-pass-1');
+    const [header, payload, signature] = tokenOf(client).split('.');
+    const claims = JSON.parse(Buffer.from(payload, 'base64url'));
+    const secret = getMeta(ctx.db, 'jwt_secret');
+    const now = Math.floor(Date.now() / 1000);
+    const admin = ctx.db.prepare("SELECT id FROM users WHERE username = 'jwt_user'").get();
+    const cases = [
+      `${header}.${b64({ ...claims, sub: String(admin.id + 999) })}.${signature}`,
+      forge({ alg: 'none', typ: 'JWT' }, claims, null),
+      forge({ alg: 'HS256', typ: 'JWT' }, { ...claims, iat: now - 100, exp: now - 1 }, secret),
+      forge({ alg: 'HS256', typ: 'JWT' }, claims, 'x'.repeat(48)),
+      'not-a-jwt',
+    ];
+    for (const token of cases) assert.equal((await bearerMe(token)).body.user, null, token);
+    assert.equal((await bearerMe(forge({ alg: 'HS256', typ: 'JWT' }, claims, secret))).body.user.username, 'jwt_user');
+  });
+
+  test('JWT：退出后令牌被吊销，改密后旧令牌全部失效', async () => {
+    const first = await loginAs(ctx, 'jwt_user', 'jwt-pass-1');
+    const second = await loginAs(ctx, 'jwt_user', 'jwt-pass-1');
+    const firstToken = tokenOf(first);
+    const secondToken = tokenOf(second);
+    await first.post('/api/auth/logout');
+    assert.equal((await bearerMe(firstToken)).body.user, null);
+    assert.equal((await bearerMe(secondToken)).body.user.username, 'jwt_user');
+    const changed = await second.post('/api/auth/password', { oldPassword: 'jwt-pass-1', newPassword: 'jwt-pass-2' });
+    assert.equal(changed.status, 200);
+    assert.equal((await bearerMe(secondToken)).body.user, null);
+    assert.equal((await bearerMe(tokenOf(second))).body.user.username, 'jwt_user');
   });
 });
 

@@ -1,5 +1,6 @@
 import express from 'express';
-import { csrfGuard, requireAdmin, requireUser, sessionMiddleware } from './auth/middleware.js';
+import { resolveJwtSecret } from './auth/jwt.js';
+import { authMiddleware, csrfGuard, requireAdmin, requireUser } from './auth/middleware.js';
 import { errorHandler, sendError } from './http.js';
 import { createLlm } from './ai/llm.js';
 import { adminRouter } from './routes/admin.js';
@@ -17,6 +18,7 @@ export function createApp({
   mailer = createMailer(config.mail, { production: config.production }),
   llm = createLlm(config.ai),
 }) {
+  config.jwtSecret = resolveJwtSecret(db, config.jwtSecret);
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy);
@@ -27,7 +29,7 @@ export function createApp({
   });
   app.use('/api', express.json({ limit: '32kb' }));
   app.use('/api', csrfGuard);
-  app.use('/api', sessionMiddleware(db, config));
+  app.use('/api', authMiddleware(db, config));
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
   app.use('/api', contentRouter(db));
