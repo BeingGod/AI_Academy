@@ -1,0 +1,36 @@
+import express from 'express';
+import { csrfGuard, requireAdmin, requireUser, sessionMiddleware } from './auth/middleware.js';
+import { errorHandler, sendError } from './http.js';
+import { adminRouter } from './routes/admin.js';
+import { authRouter } from './routes/auth.js';
+import { contentRouter } from './routes/content.js';
+import { gameRouter } from './routes/game.js';
+import { meRouter } from './routes/me.js';
+import { registerRouter } from './routes/register.js';
+import { createMailer } from './mail.js';
+
+export function createApp({ db, config, mailer = createMailer(config.mail, { production: config.production }) }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', config.trustProxy);
+
+  app.use('/api', (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  app.use('/api', express.json({ limit: '32kb' }));
+  app.use('/api', csrfGuard);
+  app.use('/api', sessionMiddleware(db, config));
+
+  app.get('/api/health', (req, res) => res.json({ ok: true }));
+  app.use('/api', contentRouter(db));
+  app.use('/api/auth', authRouter(db, config));
+  app.use('/api/auth', registerRouter(db, config, mailer));
+  app.use('/api/me', requireUser, meRouter(db));
+  app.use('/api', gameRouter(db, config));
+  app.use('/api/admin', requireAdmin, adminRouter(db, config));
+  app.use('/api', (req, res) => sendError(res, 404, 'NOT_FOUND', '接口不存在'));
+  app.use((req, res) => sendError(res, 404, 'NOT_FOUND', '资源不存在'));
+  app.use(errorHandler);
+  return app;
+}

@@ -1,0 +1,12 @@
+.git
+**/node_modules
+data
+.env
+.env.*
+!.env.example
+web/dist
+web/public/pyodide
+web/.pyodide-cache
+*.log
+docs
+assets

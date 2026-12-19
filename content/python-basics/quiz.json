@@ -1,0 +1,571 @@
+{
+  "questions": [
+    {
+      "id": "p-intro-1",
+      "lesson": "intro",
+      "question": "下面代码的输出是什么？\n\n```python\nprint(\"a\", \"b\", sep=\"-\")\n```",
+      "options": [
+        "`a b`",
+        "`a-b`",
+        "`ab`",
+        "`a-b-`"
+      ],
+      "answer": 1,
+      "explanation": "`sep` 指定多个输出内容之间的分隔符，默认是一个空格，这里改成了 `-`。"
+    },
+    {
+      "id": "p-intro-2",
+      "lesson": "intro",
+      "question": "Python 用什么来表示一个代码块（比如 if 条件成立时要执行的语句）？",
+      "options": [
+        "大括号 `{}`",
+        "缩进",
+        "分号 `;`",
+        "`begin` / `end` 关键字"
+      ],
+      "answer": 1,
+      "explanation": "Python 用缩进表示代码块，同一代码块的语句缩进必须相同，惯例是 4 个空格。"
+    },
+    {
+      "id": "p-var-1",
+      "lesson": "variables",
+      "question": "`7 // 2` 和 `7 % 2` 的结果分别是？",
+      "options": [
+        "3.5 和 1",
+        "3 和 1",
+        "3 和 0.5",
+        "4 和 1"
+      ],
+      "answer": 1,
+      "explanation": "`//` 是整除（向下取整），`7 // 2 = 3`；`%` 是取余，`7 % 2 = 1`。"
+    },
+    {
+      "id": "p-var-2",
+      "lesson": "variables",
+      "type": "multi",
+      "question": "下列哪些是合法的变量名？",
+      "options": [
+        "`student_name`",
+        "`2nd_place`",
+        "`_count`",
+        "`class`"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "变量名不能以数字开头（`2nd_place` 不合法），也不能使用关键字（`class` 是关键字）。"
+    },
+    {
+      "id": "p-var-3",
+      "lesson": "variables",
+      "question": "`bool(\"0\")` 的结果是？",
+      "options": [
+        "`True`",
+        "`False`",
+        "`0`",
+        "报错"
+      ],
+      "answer": 0,
+      "explanation": "`\"0\"` 是一个非空字符串，非空字符串转换为布尔值都是 `True`。只有空字符串 `\"\"` 才是 `False`。"
+    },
+    {
+      "id": "p-str-1",
+      "lesson": "strings",
+      "question": "`s = \"Python\"`，`s[1:4]` 的值是？",
+      "options": [
+        "`\"Pyt\"`",
+        "`\"yth\"`",
+        "`\"ytho\"`",
+        "`\"tho\"`"
+      ],
+      "answer": 1,
+      "explanation": "切片包含开始位置、不包含结束位置：取索引 1、2、3，即 `y`、`t`、`h`。"
+    },
+    {
+      "id": "p-str-2",
+      "lesson": "strings",
+      "question": "`\"a,b,c\".split(\",\")` 的结果是？",
+      "options": [
+        "`\"abc\"`",
+        "`['a', 'b', 'c']`",
+        "`('a', 'b', 'c')`",
+        "`['a,b,c']`"
+      ],
+      "answer": 1,
+      "explanation": "`split()` 按分隔符把字符串切开，返回一个列表。"
+    },
+    {
+      "id": "p-str-3",
+      "lesson": "strings",
+      "question": "`f\"{3.14159:.2f}\"` 的结果是？",
+      "options": [
+        "`3.14`",
+        "`3.1`",
+        "`3.14159`",
+        "`3.142`"
+      ],
+      "answer": 0,
+      "explanation": "`.2f` 表示保留两位小数（四舍五入）。"
+    },
+    {
+      "id": "p-cond-1",
+      "lesson": "conditions",
+      "question": "下面代码输出什么？\n\n```python\nscore = 75\nif score >= 90:\n    print(\"A\")\nelif score >= 60:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelse:\n    print(\"D\")\n```",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answer": 1,
+      "explanation": "`if/elif` 从上到下判断，只执行**第一个**成立的分支。`75 >= 60` 先成立，输出 B，后面的 `>= 70` 不会再判断。所以条件要从严到宽排列。"
+    },
+    {
+      "id": "p-cond-2",
+      "lesson": "conditions",
+      "question": "`not (3 > 2 and 2 > 3)` 的结果是？",
+      "options": [
+        "`True`",
+        "`False`"
+      ],
+      "answer": 0,
+      "explanation": "`3 > 2` 为真、`2 > 3` 为假，`and` 的结果为假，再取 `not` 得到 `True`。"
+    },
+    {
+      "id": "p-loop-1",
+      "lesson": "loops",
+      "question": "`list(range(2, 10, 3))` 的结果是？",
+      "options": [
+        "`[2, 5, 8]`",
+        "`[2, 5, 8, 11]`",
+        "`[3, 6, 9]`",
+        "`[2, 4, 6, 8]`"
+      ],
+      "answer": 0,
+      "explanation": "从 2 开始，每次加 3，不包含 10：2、5、8。"
+    },
+    {
+      "id": "p-loop-2",
+      "lesson": "loops",
+      "question": "下面代码输出什么？\n\n```python\ntotal = 0\nfor i in range(5):\n    if i == 3:\n        break\n    total += i\nprint(total)\n```",
+      "options": [
+        "3",
+        "6",
+        "10",
+        "7"
+      ],
+      "answer": 0,
+      "explanation": "i 取 0、1、2 时累加，i 等于 3 时 `break` 结束循环，所以 total = 0 + 1 + 2 = 3。"
+    },
+    {
+      "id": "p-loop-3",
+      "lesson": "loops",
+      "question": "`continue` 语句的作用是？",
+      "options": [
+        "结束整个循环",
+        "跳过本次循环剩下的语句，直接进入下一次",
+        "暂停程序运行",
+        "让循环从头重新开始"
+      ],
+      "answer": 1,
+      "explanation": "`continue` 只跳过本次，`break` 才会结束整个循环。"
+    },
+    {
+      "id": "p-list-1",
+      "lesson": "lists-tuples",
+      "question": "下面代码输出什么？\n\n```python\na = [1, 2, 3]\nb = a\nb.append(4)\nprint(len(a))\n```",
+      "options": [
+        "3",
+        "4",
+        "报错",
+        "`None`"
+      ],
+      "answer": 1,
+      "explanation": "`b = a` 不会复制列表，a 和 b 指向同一个列表，所以通过 b 添加元素后 a 也变了。"
+    },
+    {
+      "id": "p-list-2",
+      "lesson": "lists-tuples",
+      "question": "`[x * 2 for x in range(4) if x % 2 == 1]` 的结果是？",
+      "options": [
+        "`[0, 2, 4, 6]`",
+        "`[2, 6]`",
+        "`[1, 3]`",
+        "`[0, 4]`"
+      ],
+      "answer": 1,
+      "explanation": "range(4) 中满足 `x % 2 == 1` 的是 1 和 3，再乘以 2 得到 `[2, 6]`。"
+    },
+    {
+      "id": "p-list-3",
+      "lesson": "lists-tuples",
+      "type": "multi",
+      "question": "关于元组，下列说法正确的有？",
+      "options": [
+        "元组创建后不能修改其中的元素",
+        "`(5)` 是只有一个元素的元组",
+        "`x, y = (1, 2)` 可以把元组解包",
+        "元组用方括号表示"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "只有一个元素的元组要写成 `(5,)`，`(5)` 只是带括号的整数 5；元组用圆括号表示。"
+    },
+    {
+      "id": "p-dict-1",
+      "lesson": "dicts-sets",
+      "question": "`d = {\"a\": 1}`，`d.get(\"b\", 0)` 的结果是？",
+      "options": [
+        "`None`",
+        "`0`",
+        "报错 `KeyError`",
+        "`\"b\"`"
+      ],
+      "answer": 1,
+      "explanation": "`get()` 在键不存在时返回第二个参数指定的默认值，不会报错。"
+    },
+    {
+      "id": "p-dict-2",
+      "lesson": "dicts-sets",
+      "question": "`len(set([1, 1, 2, 3, 3]))` 的结果是？",
+      "options": [
+        "5",
+        "3",
+        "2",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "集合会自动去重，剩下 `{1, 2, 3}`，长度为 3。"
+    },
+    {
+      "id": "p-dict-3",
+      "lesson": "dicts-sets",
+      "question": "如何创建一个空集合？",
+      "options": [
+        "`{}`",
+        "`set()`",
+        "`[]`",
+        "`()`"
+      ],
+      "answer": 1,
+      "explanation": "`{}` 创建的是空字典，空集合只能用 `set()`。"
+    },
+    {
+      "id": "b-type-div",
+      "question": "`print(type(6 / 2))` 输出什么？",
+      "options": [
+        "`<class 'int'>`",
+        "`<class 'float'>`",
+        "`<class 'str'>`",
+        "报错"
+      ],
+      "answer": 1,
+      "explanation": "`/` 的结果总是浮点数，`6 / 2` 得到 `3.0`。想要整数结果用 `//`。"
+    },
+    {
+      "id": "b-str-repeat",
+      "question": "`\"ab\" * 3` 的结果是？",
+      "options": [
+        "`\"ababab\"`",
+        "`\"ab3\"`",
+        "报错",
+        "`\"aabbcc\"`"
+      ],
+      "answer": 0,
+      "explanation": "字符串乘以整数 n，表示把它重复 n 次。"
+    },
+    {
+      "id": "b-str-title",
+      "question": "`\"hello world\".title()` 的结果是？",
+      "options": [
+        "`\"Hello world\"`",
+        "`\"HELLO WORLD\"`",
+        "`\"Hello World\"`",
+        "`\"hello World\"`"
+      ],
+      "answer": 2,
+      "explanation": "`title()` 把每个单词的首字母变成大写。"
+    },
+    {
+      "id": "b-augassign",
+      "question": "下面代码输出什么？\n\n```python\nx = 10\nx += 5\nx *= 2\nprint(x)\n```",
+      "options": [
+        "20",
+        "25",
+        "30",
+        "15"
+      ],
+      "answer": 2,
+      "explanation": "x 先变成 15，再乘以 2 得到 30。"
+    },
+    {
+      "id": "b-neg-slice",
+      "question": "`\"Python\"[-3:]` 的结果是？",
+      "options": [
+        "`\"Pyt\"`",
+        "`\"hon\"`",
+        "`\"tho\"`",
+        "`\"nohtyP\"`"
+      ],
+      "answer": 1,
+      "explanation": "`-3` 表示倒数第 3 个字符 h，切片一直取到末尾。"
+    },
+    {
+      "id": "b-int-float-str",
+      "question": "`int(\"3.5\")` 的结果是？",
+      "options": [
+        "`3`",
+        "`3.5`",
+        "`4`",
+        "报错（`ValueError`）"
+      ],
+      "answer": 3,
+      "explanation": "`int()` 不能直接把带小数点的字符串转成整数，需要先 `float(\"3.5\")` 再 `int()`。"
+    },
+    {
+      "id": "b-falsy",
+      "type": "multi",
+      "question": "下列哪些值在 `if` 条件中会被当作“假”？",
+      "options": [
+        "`0`",
+        "`\"0\"`",
+        "`[]`",
+        "`None`"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "`0`、空列表、`None` 都是假；`\"0\"` 是非空字符串，是真。"
+    },
+    {
+      "id": "b-while",
+      "question": "下面代码输出什么？\n\n```python\nn = 0\nwhile n < 10:\n    n += 3\nprint(n)\n```",
+      "options": [
+        "9",
+        "10",
+        "12",
+        "13"
+      ],
+      "answer": 2,
+      "explanation": "n 依次变为 3、6、9、12；当 n = 12 时条件 `n < 10` 不成立，循环结束。"
+    },
+    {
+      "id": "b-nested-loop",
+      "question": "下面代码输出什么？\n\n```python\ncount = 0\nfor i in range(3):\n    for j in range(2):\n        count += 1\nprint(count)\n```",
+      "options": [
+        "5",
+        "6",
+        "3",
+        "9"
+      ],
+      "answer": 1,
+      "explanation": "外层 3 次，每次内层 2 次，共 3 × 2 = 6 次。"
+    },
+    {
+      "id": "b-sort-none",
+      "question": "下面代码输出什么？\n\n```python\nnums = [5, 2, 8]\nresult = nums.sort()\nprint(result)\n```",
+      "options": [
+        "`[2, 5, 8]`",
+        "`[8, 5, 2]`",
+        "`None`",
+        "报错"
+      ],
+      "answer": 2,
+      "explanation": "`list.sort()` 原地排序，返回值是 `None`。想要得到排序后的新列表，用 `sorted(nums)`。"
+    },
+    {
+      "id": "b-sorted-copy",
+      "question": "执行 `new = sorted(words)` 之后，`words = [\"b\", \"a\", \"c\"]` 变成了什么？",
+      "options": [
+        "`['a', 'b', 'c']`",
+        "`['b', 'a', 'c']`",
+        "`None`",
+        "`['c', 'b', 'a']`"
+      ],
+      "answer": 1,
+      "explanation": "`sorted()` 返回新列表，不修改原列表。"
+    },
+    {
+      "id": "b-dict-items",
+      "question": "想同时遍历字典的键和值，应该用哪个方法？",
+      "options": [
+        "`keys()`",
+        "`values()`",
+        "`items()`",
+        "`get()`"
+      ],
+      "answer": 2,
+      "explanation": "`for k, v in d.items():` 每次取出一个 (键, 值) 元组并解包。"
+    },
+    {
+      "id": "b-count-words",
+      "question": "下面代码输出什么？\n\n```python\ntext = \"a b a c a\"\ncounts = {}\nfor w in text.split():\n    counts[w] = counts.get(w, 0) + 1\nprint(counts[\"a\"])\n```",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "报错"
+      ],
+      "answer": 2,
+      "explanation": "这是字典计数的惯用写法，`a` 出现了 3 次。"
+    },
+    {
+      "id": "b-set-and",
+      "question": "`{1, 2, 3} & {2, 3, 4}` 的结果是？",
+      "options": [
+        "`{1, 2, 3, 4}`",
+        "`{2, 3}`",
+        "`{1}`",
+        "`{1, 4}`"
+      ],
+      "answer": 1,
+      "explanation": "`&` 是交集，取两个集合共有的元素。"
+    },
+    {
+      "id": "b-immutable",
+      "question": "下列哪种容器创建后不能修改其中的元素？",
+      "options": [
+        "列表",
+        "字典",
+        "元组",
+        "集合"
+      ],
+      "answer": 2,
+      "explanation": "元组是不可变的；列表、字典、集合都可以增删改。"
+    },
+    {
+      "id": "b-fstring-align",
+      "question": "`name = \"Li\"`，`f\"[{name:>5}]\"` 的结果是？",
+      "options": [
+        "`[Li   ]`",
+        "`[   Li]`",
+        "`[ Li  ]`",
+        "`[Li]`"
+      ],
+      "answer": 1,
+      "explanation": "`>5` 表示右对齐、总宽度 5，左边补空格。"
+    },
+    {
+      "id": "b-chain-compare",
+      "question": "`age = 60`，`print(18 <= age < 60)` 输出什么？",
+      "options": [
+        "`True`",
+        "`False`",
+        "报错"
+      ],
+      "answer": 1,
+      "explanation": "连续比较相当于 `18 <= age and age < 60`，`60 < 60` 不成立。"
+    },
+    {
+      "id": "b-for-else",
+      "question": "下面代码输出什么？\n\n```python\nfor i in range(3):\n    if i == 5:\n        break\nelse:\n    print(\"done\")\n```",
+      "options": [
+        "什么都不输出",
+        "输出 `done`",
+        "报错",
+        "输出 `0 1 2`"
+      ],
+      "answer": 1,
+      "explanation": "循环没有被 `break` 打断而正常结束，所以执行 `else` 块。"
+    },
+    {
+      "id": "b-list-copy",
+      "type": "multi",
+      "question": "下列哪些写法能得到列表 `nums` 的独立副本（修改副本不影响原列表）？",
+      "options": [
+        "`b = nums`",
+        "`b = nums.copy()`",
+        "`b = nums[:]`",
+        "`b = list(nums)`"
+      ],
+      "answer": [
+        1,
+        2,
+        3
+      ],
+      "explanation": "`b = nums` 只是让 b 指向同一个列表；其余三种都会创建新列表。"
+    },
+    {
+      "id": "b-join",
+      "question": "`\"-\".join([\"2024\", \"01\", \"05\"])` 的结果是？",
+      "options": [
+        "`\"2024-01-05\"`",
+        "`\"-2024-01-05\"`",
+        "`[\"2024-01-05\"]`",
+        "报错"
+      ],
+      "answer": 0,
+      "explanation": "`join()` 用调用它的字符串把列表中的元素连接起来。"
+    },
+    {
+      "id": "b-enumerate",
+      "question": "`list(enumerate([\"a\", \"b\"], start=1))` 的结果是？",
+      "options": [
+        "`[(0, 'a'), (1, 'b')]`",
+        "`[(1, 'a'), (2, 'b')]`",
+        "`[('a', 1), ('b', 2)]`",
+        "`[1, 2]`"
+      ],
+      "answer": 1,
+      "explanation": "`enumerate` 产生 (序号, 元素) 对，`start=1` 让序号从 1 开始。"
+    },
+    {
+      "id": "b-float-precision",
+      "question": "`0.1 + 0.2 == 0.3` 的结果是 `False`，原因是？",
+      "options": [
+        "Python 的 bug",
+        "浮点数用二进制存储，存在精度误差",
+        "`==` 不能比较小数",
+        "0.1 不是数字"
+      ],
+      "answer": 1,
+      "explanation": "很多十进制小数无法用二进制精确表示，`0.1 + 0.2` 实际得到 `0.30000000000000004`。比较浮点数时应判断差值是否足够小。"
+    },
+    {
+      "id": "b-dict-key",
+      "question": "下列哪个**不能**作为字典的键？",
+      "options": [
+        "`\"name\"`",
+        "`42`",
+        "`(1, 2)`",
+        "`[1, 2]`"
+      ],
+      "answer": 3,
+      "explanation": "字典的键必须是不可变类型。列表可变，不能作为键；元组不可变，可以作为键。"
+    },
+    {
+      "id": "b-ternary",
+      "question": "下面代码输出什么？\n\n```python\nx = 5\nprint(\"偶数\" if x % 2 == 0 else \"奇数\")\n```",
+      "options": [
+        "偶数",
+        "奇数",
+        "`True`",
+        "报错"
+      ],
+      "answer": 1,
+      "explanation": "5 除以 2 余 1，条件不成立，取 `else` 后面的值。"
+    },
+    {
+      "id": "b-in-operator",
+      "type": "multi",
+      "question": "下列表达式中，结果为 `True` 的有？",
+      "options": [
+        "`\"py\" in \"python\"`",
+        "`3 in [1, 2, 3]`",
+        "`\"a\" in {\"a\": 1}`",
+        "`1 in {\"a\": 1}`"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "对字典使用 `in` 判断的是**键**，`\"a\"` 是键，`1` 是值，所以最后一个为 `False`。"
+    }
+  ]
+}

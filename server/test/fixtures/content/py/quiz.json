@@ -1,0 +1,7 @@
+{
+  "questions": [
+    { "id": "p1", "question": "Python 输出函数？", "options": ["print", "echo"], "answer": 0, "explanation": "print。" },
+    { "id": "p2", "question": "列表用什么括号？", "options": ["()", "[]"], "answer": 1, "explanation": "方括号。" },
+    { "id": "p3", "question": "`len([1, 2])` 的值？", "options": ["1", "2", "3"], "answer": 1, "explanation": "两个元素。" }
+  ]
+}

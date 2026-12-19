@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+web/public/pyodide/
+web/.pyodide-cache/
+*.log
+.DS_Store
+data/

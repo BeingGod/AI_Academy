@@ -1,0 +1,20 @@
+{
+  "name": "ai_academy-server",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --disable-warning=ExperimentalWarning --watch --env-file-if-exists=../.env src/server.js",
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=../.env src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test 'test/**/*.test.js'",
+    "create-admin": "node --disable-warning=ExperimentalWarning --env-file-if-exists=../.env scripts/create-admin.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.4",
+    "gray-matter": "^4.0.3",
+    "highlight.js": "^11.12.0",
+    "markdown-it": "^15.0.3",
+    "nodemailer": "^7.0.13"
+  }
+}

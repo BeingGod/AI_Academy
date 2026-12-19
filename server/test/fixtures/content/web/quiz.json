@@ -1,0 +1,8 @@
+{
+  "questions": [
+    { "id": "intro-1", "lesson": "intro", "question": "网页的骨架是什么？", "options": ["HTML", "`CSS`"], "answer": 0, "explanation": "HTML 负责结构。" },
+    { "id": "w1", "question": "表格标签是？", "options": ["`<table>`", "`<div>`", "`<p>`"], "answer": 0, "explanation": "用 `<table>`。" },
+    { "id": "w2", "type": "multi", "question": "哪些是块级元素？", "options": ["div", "span", "p"], "answer": [0, 2], "explanation": "div 和 p。" },
+    { "id": "w3", "question": "1 + 1 = ?", "options": ["1", "2"], "answer": 1, "explanation": "等于 2。" }
+  ]
+}

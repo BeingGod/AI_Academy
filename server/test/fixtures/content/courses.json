@@ -1,0 +1,19 @@
+{
+  "stages": [
+    {
+      "name": "前端",
+      "summary": "测试阶段一",
+      "levels": [
+        { "slug": "web", "title": "Web 教程", "icon": "W", "color": "#e34c26", "summary": "测试用 Web 教程", "badge": "网页学徒", "runner": "html", "quiz": { "size": 3, "pass": 2 } }
+      ]
+    },
+    {
+      "name": "后端",
+      "summary": "测试阶段二",
+      "levels": [
+        { "slug": "py", "title": "Py 教程", "icon": "P", "color": "#3572a5", "summary": "测试用 Python 教程", "badge": "蛇语者", "runner": "python", "quiz": { "size": 3, "pass": 2 } },
+        { "slug": "ai", "title": "AI 概念", "icon": "AI", "summary": "即将开放的关卡", "badge": "AI 通识者", "comingSoon": true, "outline": ["什么是大模型", "什么是 Agent"] }
+      ]
+    }
+  ]
+}
