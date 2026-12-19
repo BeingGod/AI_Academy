@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="llm-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset=".5" stop-color="#f5a623"/>
+      <stop offset="1" stop-color="#c97a00"/>
+    </linearGradient>
+    <linearGradient id="llm-disc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#aa73c1"/>
+      <stop offset="1" stop-color="#8e44ad"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="url(#llm-ring)"/>
+  <circle cx="60" cy="60" r="47" fill="url(#llm-disc)"/>
+  <circle cx="60" cy="60" r="43" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M39 44h32a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8H54l-11 9v-9h-4a8 8 0 0 1-8-8V52a8 8 0 0 1 8-8z"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="43" cy="60" r="4"/>
+    <circle cx="55" cy="60" r="4"/>
+    <circle cx="67" cy="60" r="4"/>
+    <path d="M85 25Q86.6 34.4 96 36Q86.6 37.6 85 47Q83.4 37.6 74 36Q83.4 34.4 85 25Z"/>
+  </g>
+  <path d="M25 50A36 36 0 0 1 50 25" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>
+</svg>

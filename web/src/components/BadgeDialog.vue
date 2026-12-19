@@ -1,4 +1,6 @@
 <script setup>
+import { badgeSrc } from '../format.js';
+
 defineProps({
   badges: { type: Array, required: true },
   xp: { type: Number, default: 0 },
@@ -10,7 +12,9 @@ const emit = defineEmits(['close']);
 <template>
   <div class="dialog-mask" @click.self="emit('close')">
     <div class="dialog" role="dialog" aria-modal="true">
-      <div class="badge-medal">🏅</div>
+      <div class="badge-row" :class="{ many: badges.length > 3 }">
+        <img v-for="badge in badges" :key="badge.slug" class="badge-img" :src="badgeSrc(badge.slug)" :alt="badge.badge" />
+      </div>
       <h2>恭喜通关！</h2>
       <p>
         你拿到了徽章

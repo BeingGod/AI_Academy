@@ -173,11 +173,12 @@ select.input { padding: 0 8px; }
 .level-pager a { flex: 0 1 48%; }
 
 /* badges */
-.badge-medal { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; background: radial-gradient(circle at 30% 30%, #ffd977, #f5a623 60%, #d98200); box-shadow: 0 2px 6px rgba(217, 130, 0, .35); }
-.badge-medal.locked { background: #e9ecf2; color: #b3bac8; box-shadow: none; }
+.badge-img { flex: 0 0 auto; display: block; width: 48px; height: 48px; filter: drop-shadow(0 2px 4px rgba(150, 95, 0, .3)); }
+.badge-img.locked { filter: grayscale(1); opacity: .35; }
+.tag-badge { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
 .badge-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; }
 .badge-item { text-align: center; padding: 14px 8px; border-radius: 6px; background: #fafbfc; }
-.badge-item .badge-medal { margin: 0 auto 8px; width: 52px; height: 52px; font-size: 16px; }
+.badge-item .badge-img { margin: 0 auto 8px; width: 64px; height: 64px; }
 .badge-item b { display: block; font-size: 14px; }
 .badge-item span { font-size: 12px; color: var(--muted); }
 
@@ -279,7 +280,9 @@ html:has(.quiz-bar) { scroll-padding-bottom: 88px; }
 /* dialog */
 .dialog-mask { position: fixed; inset: 0; background: rgba(18, 18, 18, .55); display: grid; place-items: center; z-index: 100; padding: 16px; }
 .dialog { background: #fff; border-radius: 10px; width: 100%; max-width: 380px; padding: 28px 24px 22px; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); animation: pop .25s ease-out; }
-.dialog .badge-medal { width: 76px; height: 76px; font-size: 22px; margin: 0 auto 12px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 auto 12px; }
+.badge-row .badge-img { width: 96px; height: 96px; }
+.badge-row.many .badge-img { width: 60px; height: 60px; }
 .dialog h2 { margin: 0 0 6px; font-size: 20px; }
 @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 

@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { api } from '../api.js';
 import { allLevels, catalog, loadCatalog } from '../catalog.js';
-import { formatTime } from '../format.js';
+import { badgeSrc, formatTime } from '../format.js';
 import { levelState, logout, refreshGame, session, setBookmarked } from '../session.js';
 import RankCard from '../components/RankCard.vue';
 
@@ -93,7 +93,7 @@ onMounted(load);
     <RankCard :game="session.game" style="max-width: 420px; margin-bottom: 18px" />
     <div class="badge-wall">
       <div v-for="level in levels" :key="level.slug" class="badge-item">
-        <div class="badge-medal" :class="{ locked: !levelState(level.slug)?.passed }">{{ level.level }}</div>
+        <img class="badge-img" :class="{ locked: !levelState(level.slug)?.passed }" :src="badgeSrc(level.slug)" :alt="level.badge" />
         <b>{{ level.badge }}</b>
         <span v-if="levelState(level.slug)?.passed">{{ formatTime(levelState(level.slug).passedAt).split(' ')[0] }} 获得</span>
         <span v-else>通过第 {{ level.level }} 关获得</span>

@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue';
 import { allLevels, catalog, loadCatalog, STAGE_NUMBERS } from '../catalog.js';
 import { isCompleted, levelState, session } from '../session.js';
+import { badgeSrc } from '../format.js';
 import StatusBlock from '../components/StatusBlock.vue';
 import RankCard from '../components/RankCard.vue';
 
@@ -91,7 +92,7 @@ function isDone(level) {
                 <div class="level-meta">
                   <span>{{ level.lessonCount }} 章</span>·<span>闯关测验</span>
                   <template v-if="level.hasChallenge">·<span>编程挑战</span></template>
-                  ·<span class="tag tag-gold">🏅 {{ level.badge }}</span>
+                  ·<span class="tag tag-gold"><img class="tag-badge" :src="badgeSrc(level.slug)" alt="" />{{ level.badge }}</span>
                 </div>
                 <div v-if="levelState(level.slug)" class="level-progress">
                   <div class="progress-bar"><div :style="{ width: `${(lessonsDone(level) / level.lessonCount) * 100}%` }"></div></div>

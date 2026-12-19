@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { loadCourse } from '../catalog.js';
-import { formatTime, setTitle } from '../format.js';
+import { badgeSrc, formatTime, setTitle } from '../format.js';
 import { isCompleted, levelState, session } from '../session.js';
 import StatusBlock from '../components/StatusBlock.vue';
 
@@ -51,7 +51,7 @@ const loginTo = computed(() => ({ name: 'login', query: { redirect: route.fullPa
           <span>{{ course.lessons.length }} 章</span>·<span>{{ course.practiceCount }} 道章末练习</span>·
           <span>闯关测验 {{ course.quiz.size }} 题</span>
           <template v-if="course.challenge">·<span>编程挑战</span></template>
-          ·<span class="tag tag-gold">🏅 {{ course.badge }}</span>
+          ·<span class="tag tag-gold"><img class="tag-badge" :src="badgeSrc(course.slug)" alt="" />{{ course.badge }}</span>
         </div>
       </div>
     </div>
@@ -127,7 +127,7 @@ const loginTo = computed(() => ({ name: 'login', query: { redirect: route.fullPa
           </div>
         </template>
         <div class="reward">
-          <span class="badge-medal" :class="{ locked: !state?.passed }">{{ course.level }}</span>
+          <img class="badge-img" :class="{ locked: !state?.passed }" :src="badgeSrc(course.slug)" :alt="course.badge" />
           <div>
             <div>通关能拿到：徽章「<b>{{ course.badge }}</b>」和 100 经验</div>
             <div v-if="state?.passed" class="success-text small">{{ formatTime(state.passedAt) }} 已拿到</div>

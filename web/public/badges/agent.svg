@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="agent-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset=".5" stop-color="#f5a623"/>
+      <stop offset="1" stop-color="#c97a00"/>
+    </linearGradient>
+    <linearGradient id="agent-disc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3d5470"/>
+      <stop offset="1" stop-color="#1f2d3d"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="url(#agent-ring)"/>
+  <circle cx="60" cy="60" r="47" fill="url(#agent-disc)"/>
+  <circle cx="60" cy="60" r="43" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="60" cy="60" r="26"/>
+    <path d="M60 34v6M86 60h-6M60 86v-6M34 60h6"/>
+  </g>
+  <path d="M77 43L65.5 65.5 54.5 54.5Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M43 77L54.5 54.5 65.5 65.5Z" fill="#fff" fill-opacity=".45" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="60" cy="60" r="5" fill="#1f2d3d" stroke="#fff" stroke-width="3"/>
+  <circle cx="77" cy="43" r="4.5" fill="#fff"/>
+  <path d="M25 50A36 36 0 0 1 50 25" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>
+</svg>

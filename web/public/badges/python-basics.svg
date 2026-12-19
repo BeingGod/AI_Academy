@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="python-basics-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/>
+      <stop offset=".5" stop-color="#f5a623"/>
+      <stop offset="1" stop-color="#c97a00"/>
+    </linearGradient>
+    <linearGradient id="python-basics-disc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4392ee"/>
+      <stop offset="1" stop-color="#056de8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="url(#python-basics-ring)"/>
+  <circle cx="60" cy="60" r="47" fill="url(#python-basics-disc)"/>
+  <circle cx="60" cy="60" r="43" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M36 58 L47 66 L36 74"/>
+    <path d="M54 82 H84"/>
+    <path d="M69 82 V54"/>
+  </g>
+  <g fill="#fff">
+    <path d="M69 66 C58 66 50 59 50 48 C61 48 69 55 69 66Z"/>
+    <path d="M69 57 C69 45 77 37 88 37 C88 49 80 57 69 57Z"/>
+  </g>
+  <path d="M24 50 A38 38 0 0 1 50 23" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>
+</svg>

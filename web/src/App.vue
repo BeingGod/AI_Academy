@@ -18,7 +18,7 @@ const fullWidth = computed(() => Boolean(route.meta.fullWidth));
       </div>
     </main>
     <footer class="site-footer">
-      <div class="container">智学 AI · 从 Python 学到 AI，一关一关往上走 · 这是一个课程作业演示网站</div>
+      <div class="container">智学 AI · 从 Python 学到 AI，一关一关往上走</div>
     </footer>
   </template>
   <AiChatWidget />
