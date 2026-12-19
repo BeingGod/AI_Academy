@@ -142,3 +142,11 @@ else:
 - `if / elif / else` 只执行第一个成立的分支；
 - `and`、`or`、`not` 组合条件；
 - 空值（`0`、`""`、`[]`、`None`）在条件中为假。
+
+## 扩展阅读
+
+- [更多控制流工具：if 语句](https://docs.python.org/zh-cn/3/tutorial/controlflow.html#if-statements)：官方教程对 if / elif / else 的简明介绍，几行例子就能看清分支的执行顺序。
+- [内置类型：逻辑值检测](https://docs.python.org/zh-cn/3/builtins/stdtypes.html#truth-value-testing)：列出哪些值会被当作假（0、空字符串、空列表、None 等），把真值判断彻底搞清楚。
+- [内置类型：布尔运算 and、or、not](https://docs.python.org/zh-cn/3/builtins/stdtypes.html#boolean-operations-and-or-not)：讲清 and、or 的短路求值以及它们实际返回的是哪个值，避免写出隐蔽的 bug。
+- [表达式：条件表达式](https://docs.python.org/zh-cn/3/reference/expressions.html#conditional-expressions)：语言参考里对 x if C else y 的正式定义，看看三元表达式的求值顺序。
+- [廖雪峰 Python 教程：条件判断](https://liaoxuefeng.com/books/python/basic/if/index.html)：通过 BMI 计算等小练习讲 if 判断和 input 类型转换，适合动手巩固。

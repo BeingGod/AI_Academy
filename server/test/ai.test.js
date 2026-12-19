@@ -142,6 +142,11 @@ describe('AI 助教接口', () => {
     const hits = retrieve(ctx.db, '列表', { course: 'py', lesson: 'hello' });
     assert.equal(hits[0].lesson.slug, 'hello');
   });
+
+  test('检索：不收录「扩展阅读」小节', () => {
+    const hits = retrieve(ctx.db, '延伸资料专用词甲乙丙');
+    assert.ok(hits.every((hit) => hit.heading !== '扩展阅读'));
+  });
 });
 
 describe('AI 未配置', () => {

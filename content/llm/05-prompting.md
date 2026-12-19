@@ -175,3 +175,11 @@ for reply in replies:
 - 好的提示词：说清任务和背景、指定格式、给例子、让模型分步思考、用分隔符隔开材料、允许说不知道、反复迭代。
 - 对话由 `system`、`user`、`assistant` 消息组成，按模板拼成一段文本送入模型；**模型本身没有记忆**，历史对话每次都要重新发送。
 - 让模型输出 JSON 时，代码里要检查格式和内容。
+
+## 扩展阅读
+
+- [提示工程概述（Claude 文档）](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/overview)：Anthropic 官方中文提示词指南，系统讲解说清任务、给例子、让模型思考、用标签分隔材料等技巧。
+- [Prompt engineering（OpenAI 文档）](https://developers.openai.com/api/docs/guides/prompt-engineering)（英文）：OpenAI 官方提示词指南，介绍消息角色、系统指令和写好提示词的实用策略。
+- [提示工程指南（Prompt Engineering Guide）](https://www.promptingguide.ai/zh)：开源的中文提示工程教程，涵盖零样本、少样本、思维链等常用技术，每种都有示例。
+- [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903)（英文）：思维链的原始论文，用实验说明“让模型分步思考”为什么能明显提高推理题的正确率。
+- [Structured model outputs（OpenAI 文档）](https://developers.openai.com/api/docs/guides/structured-outputs)（英文）：讲如何让模型严格按 JSON Schema 输出结构化数据，是本章“输出 JSON”一节的进阶做法。

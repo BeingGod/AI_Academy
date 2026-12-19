@@ -135,3 +135,11 @@ for i in range(1, 10):
 - `enumerate()` 同时得到序号，`zip()` 并行遍历多个序列；
 - `while` 在条件为真时重复，注意避免死循环；
 - `break` 跳出循环，`continue` 跳过本次。
+
+## 扩展阅读
+
+- [更多控制流工具：for 语句](https://docs.python.org/zh-cn/3/tutorial/controlflow.html#for-statements)：官方教程讲 for 怎样遍历序列，以及遍历时修改集合的正确做法。
+- [更多控制流工具：range() 函数](https://docs.python.org/zh-cn/3/tutorial/controlflow.html#the-range-function)：讲 range 的起点、终点、步长三个参数，弄清它为什么不包含终点。
+- [更多控制流工具：循环中的 else 子句](https://docs.python.org/zh-cn/3/tutorial/controlflow.html#else-clauses-on-loops)：用找质数的例子讲 break 与循环 else 的配合，读懂这个容易让人困惑的语法。
+- [数据结构：循环的技巧](https://docs.python.org/zh-cn/3/tutorial/datastructures.html#looping-techniques)：汇总 enumerate、zip、reversed、sorted 等循环小技巧，让循环写得更地道。
+- [廖雪峰 Python 教程：循环](https://liaoxuefeng.com/books/python/basic/loop/index.html)：用累加求和等例子讲 for 和 while，并配有练习题，适合新手巩固。

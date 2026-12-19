@@ -135,3 +135,11 @@ print("预测类别：", ["猫", "狗", "鸟"][p.argmax()])
 - 均值描述中心，方差和标准差描述分散程度。
 - 常见分布：均匀、伯努利、二项、正态。
 - 贝叶斯公式提醒我们关注“基础比例”；Softmax 把分数变成概率。
+
+## 扩展阅读
+
+- [动手学深度学习：概率与统计](https://zh.d2l.ai/chapter_preliminaries/probability.html)：从模拟抛硬币讲到期望、方差和贝叶斯定理，还有医学检测的例子，和本章思路一致。
+- [Seeing Theory：Basic Probability](https://seeing-theory.brown.edu/basic-probability/index.html)（英文）：布朗大学的交互式可视化，亲手抛硬币、掷骰子，直观感受频率如何逼近概率。
+- [Seeing Theory：Probability Distributions](https://seeing-theory.brown.edu/probability-distributions/index.html)（英文）：可以拖动参数观察伯努利、二项、正态等分布的形状变化。
+- [Bayes theorem, the geometry of changing beliefs](https://www.3blue1brown.com/lessons/bayes-theorem)（英文）：3Blue1Brown 用面积图讲贝叶斯公式，把“基础比例”为什么重要讲得非常清楚。
+- [动手学深度学习：softmax 运算](https://zh.d2l.ai/chapter_linear-classification/softmax-regression.html#sec-softmax-operation)：讲 softmax 如何把任意分数变成和为 1 的概率，以及它在分类模型中的作用。

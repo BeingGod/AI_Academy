@@ -157,3 +157,11 @@ plt.show()
 - 隐藏层用 ReLU，多分类输出层用 Softmax，损失用交叉熵。
 - 权重要随机初始化，ReLU 网络常用 He 初始化。
 - 未训练的 10 分类网络，损失约为 `ln 10 ≈ 2.3`。
+
+## 扩展阅读
+
+- [CS231n: Example feed-forward computation](https://cs231n.github.io/neural-networks-1/#example-feed-forward-computation)（英文）：斯坦福课程笔记讲网络怎样分层组织，并用几行矩阵运算演示一次完整的前向传播。
+- [CS231n: Weight Initialization](https://cs231n.github.io/neural-networks-2/#weight-initialization)（英文）：讲为什么权重不能全为 0、随机初始化的尺度怎么定，后面还介绍了数据预处理和损失函数。
+- [Delving Deep into Rectifiers](https://arxiv.org/abs/1502.01852)（英文）：He 初始化的原始论文，推导了 ReLU 网络为什么要用 √(2/n) 作为初始化的标准差。
+- [神经网络：多类别分类](https://developers.google.com/machine-learning/crash-course/neural-networks/multi-class?hl=zh-cn)：Google 速成课程讲多分类输出层怎样用 Softmax 把分数变成各类别的概率。
+- [Recognizing hand-written digits](https://scikit-learn.org/stable/auto_examples/classification/plot_digits_classification.html)（英文）：scikit-learn 官方示例，用的正是本章的 8×8 手写数字数据集，可以看看传统模型的表现作对比。

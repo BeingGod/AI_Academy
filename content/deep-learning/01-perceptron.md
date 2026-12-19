@@ -147,3 +147,11 @@ print("XOR：", output)
 - 人工神经元：加权求和 `z = w·x + b`，再经过激活函数。
 - 感知机用阶跃函数做激活，只能处理线性可分的问题，学不会 XOR。
 - 把神经元分层堆叠，能表示更复杂的函数，这就是神经网络。
+
+## 扩展阅读
+
+- [动手学深度学习：多层感知机](https://zh.d2l.ai/chapter_multilayer-perceptrons/mlp.html)：从线性模型的局限和 XOR 问题讲起，说明加上隐藏层后网络为什么能表示更复杂的函数。
+- [But what is a Neural Network?](https://www.3blue1brown.com/lessons/neural-networks/)（英文）：3Blue1Brown 的经典动画，以手写数字识别为例，直观讲清神经元、权重和分层结构。
+- [Neural Networks and Deep Learning 第 1 章](https://neuralnetworksanddeeplearning.com/chap1.html)（英文）：Michael Nielsen 的免费在线书，从感知机讲到 S 型神经元，再搭出识别手写数字的网络。
+- [神经网络](https://developers.google.com/machine-learning/crash-course/neural-networks?hl=zh-cn)：Google 速成课程的神经网络单元，用交互练习演示为什么非线性问题需要隐藏层。
+- [A Neural Network Playground](https://playground.tensorflow.org/)（英文）：在浏览器里调整层数和神经元个数，亲眼看网络怎样把异或这类线性不可分的数据分开。

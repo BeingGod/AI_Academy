@@ -68,7 +68,7 @@ function sectionsOf(html) {
       const heading = part.match(/^<h[23][^>]*>([\s\S]*?)<\/h[23]>/i);
       return { heading: heading ? htmlToText(heading[1]) : '', text: htmlToText(part) };
     })
-    .filter((section) => section.text);
+    .filter((section) => section.text && section.heading !== '扩展阅读');
 }
 
 function buildIndex(db) {

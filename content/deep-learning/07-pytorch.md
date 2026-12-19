@@ -218,3 +218,11 @@ PyTorch 的每一层本质上都是这样：前向时记住需要的值，反向
 - 用 `nn.Module` 或 `nn.Sequential` 定义网络，只写前向传播。
 - 训练五步：前向、算损失、`zero_grad`、`backward`、`step`。
 - `nn.CrossEntropyLoss` 接收未经 Softmax 的 logits；评估时用 `model.eval()` 和 `torch.no_grad()`。
+
+## 扩展阅读
+
+- [Tensors](https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html)（英文）：PyTorch 官方教程，讲张量的创建、运算、和 NumPy 互相转换以及移到 GPU 上。
+- [Automatic Differentiation with torch.autograd](https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html)（英文）：官方教程讲 requires_grad、计算图和 backward，看完就知道梯度是怎么自动算出来的。
+- [Build the Neural Network](https://docs.pytorch.org/tutorials/beginner/basics/buildmodel_tutorial.html)（英文）：官方教程用 nn.Module、nn.Sequential 搭一个分类网络，和本章的写法完全一致。
+- [Optimizing Model Parameters](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html)（英文）：官方教程完整讲解训练循环：损失函数、优化器、zero_grad、backward 和 step。
+- [Save and Load the Model](https://docs.pytorch.org/tutorials/beginner/basics/saveloadrun_tutorial.html)（英文）：官方教程讲 state_dict 的保存和加载，以及加载后为什么要调用 model.eval()。

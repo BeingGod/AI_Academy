@@ -142,3 +142,11 @@ plt.show()
 - KMeans 反复执行“分配到最近中心 → 更新中心”。
 - 用肘部法则或轮廓系数选择 K；聚类前要标准化。
 - KMeans 适合大致呈圆形的簇，结果需要人来解读。
+
+## 扩展阅读
+
+- [什么是 k-means 聚类？](https://developers.google.com/machine-learning/clustering/kmeans/overview?hl=zh-cn)：Google 聚类课程，图解 k-means 的“分配—更新”步骤，后续小节还讲了怎样选 k。
+- [K-means](https://scikit-learn.org/stable/modules/clustering.html#k-means)（英文）：官方文档讲 KMeans 的目标函数、k-means++ 初始化和 n_init 参数，解释结果为何依赖初始中心。
+- [Selecting the number of clusters with silhouette analysis on KMeans clustering](https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_silhouette_analysis.html)（英文）：官方示例用轮廓图比较不同 k 的聚类效果，比只看一个平均分更直观。
+- [Demonstration of k-means assumptions](https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_assumptions.html)（英文）：官方示例展示 k-means 在簇形状拉长、大小不一时怎样出错，呼应本章“局限”一节。
+- [DBSCAN](https://scikit-learn.org/stable/modules/clustering.html#dbscan)（英文）：官方文档介绍基于密度的 DBSCAN 聚类，能处理月牙形这类 k-means 搞不定的数据。

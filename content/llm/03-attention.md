@@ -193,3 +193,11 @@ Transformer 有几种常见的用法：
 - **多头注意力**同时捕捉多种关系；**位置编码**告诉模型词的顺序。
 - **Transformer** = 注意力 + 前馈网络 + 残差连接，堆叠 N 层；聊天大模型都是 decoder-only 结构。
 - 注意力的计算量随长度平方增长，模型有**上下文窗口**上限。
+
+## 扩展阅读
+
+- [The Illustrated Transformer（Jay Alammar）](https://jalammar.github.io/illustrated-transformer/)（英文）：最经典的 Transformer 图解，一张张图拆解 Q、K、V、多头注意力和位置编码，强烈推荐。
+- [Attention in transformers, step-by-step（3Blue1Brown）](https://www.3blue1brown.com/lessons/attention)（英文）：用精美的动画展示注意力如何让词向量吸收上下文信息，非常适合建立直觉。
+- [查询、键和值（动手学深度学习）](https://zh.d2l.ai/chapter_attention/queries-keys-values.html)：从数据库查询的类比讲起，推导注意力的 Q、K、V 公式，后续小节还讲了掩码和多头注意力。
+- [自注意力与多头注意力（动手学深度学习）](https://zh.d2l.ai/chapter_attention/multihead-attention.html)：用代码实现自注意力和多头注意力，可以对照本章的 NumPy 例子加深理解。
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762)（英文）：提出 Transformer 的原始论文，本章的缩放点积注意力、多头注意力和正弦位置编码都出自这里。

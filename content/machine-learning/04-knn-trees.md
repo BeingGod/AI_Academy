@@ -156,3 +156,11 @@ plt.show()
 - KNN 找最近的 K 个邻居投票，依赖距离，必须先标准化。
 - 决策树逐步提问分类，可解释但容易过拟合，用 `max_depth` 等参数限制。
 - 随机森林让很多棵随机化的树投票，更准更稳，并能给出特征重要性。
+
+## 扩展阅读
+
+- [Nearest Neighbors Classification](https://scikit-learn.org/stable/modules/neighbors.html#nearest-neighbors-classification)（英文）：官方文档讲 KNN 分类的原理、K 和距离权重怎么选，还配有不同参数下的决策边界图。
+- [决策树](https://developers.google.com/machine-learning/decision-forests/decision-trees?hl=zh-cn)：Google 决策森林课程，图解决策树怎样一步步提问，以及怎样挑出最好的划分条件。
+- [Decision Trees](https://scikit-learn.org/stable/modules/tree.html)（英文）：官方文档总结决策树的优缺点、基尼系数和熵等划分标准，以及限制深度等防过拟合的参数。
+- [随机森林](https://developers.google.com/machine-learning/decision-forests/random-forests?hl=zh-cn)：讲随机森林怎样靠有放回抽样和随机挑特征，让许多棵不同的树一起投票。
+- [Random forests](https://scikit-learn.org/stable/modules/ensemble.html#random-forests-and-other-randomized-tree-ensembles)（英文）：官方文档说明 RandomForestClassifier 的关键参数、并行训练和特征重要性的计算方法。

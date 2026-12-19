@@ -165,3 +165,11 @@ for name, reg in [("无正则化", LinearRegression()), ("Ridge", Ridge(alpha=1.
 - 回归指标：MAE、RMSE 越小越好，R² 越接近 1 越好。
 - 用多项式特征可以拟合曲线，但次数太高会过拟合。
 - Ridge、Lasso 通过正则化抑制过拟合，Lasso 还能挑选特征。
+
+## 扩展阅读
+
+- [线性回归](https://developers.google.com/machine-learning/crash-course/linear-regression?hl=zh-cn)：Google 机器学习速成课程的线性回归单元，配有交互练习，讲清损失函数和梯度下降。
+- [动手学深度学习：线性回归](https://zh.d2l.ai/chapter_linear-regression/linear-regression.html)：从模型、损失讲到解析解和小批量梯度下降，想弄懂背后的数学推导就看这篇。
+- [Ordinary Least Squares](https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares)（英文）：官方文档讲 LinearRegression 的原理和用法，往下紧接着就是 Ridge 和 Lasso 两节。
+- [Underfitting vs. Overfitting](https://scikit-learn.org/stable/auto_examples/model_selection/plot_underfitting_overfitting.html)（英文）：官方示例用不同次数的多项式拟合曲线，直观展示欠拟合和过拟合，和本章的例子几乎一样。
+- [过拟合：L2 正则化](https://developers.google.com/machine-learning/crash-course/overfitting/regularization?hl=zh-cn)：解释为什么要惩罚大权重、正则化强度该怎么选，帮你理解 Ridge 背后的思路。

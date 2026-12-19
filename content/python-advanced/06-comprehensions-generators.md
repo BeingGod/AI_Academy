@@ -120,3 +120,10 @@ for batch in batches(list(range(10)), 4):
 - 列表推导式：`[表达式 for x in 序列 if 条件]`；还有字典推导式和集合推导式。
 - `zip` 并行遍历多个序列，`enumerate` 同时拿到下标和元素。
 - 生成器按需计算、节省内存；`yield` 可以写出生成器函数。
+
+## 扩展阅读
+
+- [数据结构：列表推导式](https://docs.python.org/zh-cn/3/tutorial/datastructures.html#list-comprehensions)：官方教程对比 for 循环和推导式写法，下一节还讲了嵌套推导式实现矩阵转置。
+- [类：生成器](https://docs.python.org/zh-cn/3/tutorial/classes.html#generators)：讲 yield 生成器函数怎样自动保存状态，下一节还介绍了生成器表达式。
+- [函数式编程指引：生成器](https://docs.python.org/zh-cn/3/howto/functional.html#generators)：官方指南深入讲迭代器、生成器以及 send 方法，适合想进一步弄懂原理的读者。
+- [廖雪峰 Python 教程：生成器](https://liaoxuefeng.com/books/python/advanced/generator/index.html)：从列表推导式讲到生成器，用斐波那契和杨辉三角练习 yield，容易上手。

@@ -121,3 +121,11 @@ print(mean.__annotations__)
 - 装饰器：`@装饰器` 等价于 `函数 = 装饰器(函数)`，配合 `functools.wraps` 保留函数信息。
 - 常用装饰器：`lru_cache`、`property`、`dataclass`。
 - 类型提示让代码更清晰，但不影响运行。
+
+## 扩展阅读
+
+- [廖雪峰 Python 教程：装饰器](https://liaoxuefeng.com/books/python/functional/decorator/index.html)：从函数对象、闭包一步步讲到带参数的装饰器和 functools.wraps，思路清楚。
+- [functools.wraps](https://docs.python.org/zh-cn/3/library/functools.html#functools.wraps)：官方文档说明 wraps 怎样把原函数的名字和文档字符串复制到包装函数上。
+- [内置函数：property](https://docs.python.org/zh-cn/3/builtins/functions.html#property)：讲 @property 以及 setter、deleter 的写法，把方法变成可读写的属性。
+- [typing --- 对类型提示的支持](https://docs.python.org/zh-cn/3/library/typing.html)：类型提示的官方参考，涵盖 list[int]、Optional、Callable 等常见写法。
+- [Type hints cheat sheet](https://mypy.readthedocs.io/en/stable/cheat_sheet_py3.html)（英文）：mypy 出的类型提示速查表，变量、函数、类的标注写法一页看全，适合随手查。

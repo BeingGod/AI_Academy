@@ -148,3 +148,10 @@ print("平均交叉熵：", round(float(-np.log(correct).mean()), 4))
 - MSE 惩罚大误差、对异常值敏感；MAE 更稳健。
 - 交叉熵用于分类，会重罚“自信的错误”。
 - 多分类交叉熵 = `-ln(正确类别的概率)` 的平均。
+
+## 扩展阅读
+
+- [线性回归：损失函数](https://developers.google.com/machine-learning/crash-course/linear-regression/loss?hl=zh-cn)：Google 机器学习速成课程，对比 MSE 和 MAE，并解释离群值对两者影响为什么不同。
+- [逻辑回归：损失和正则化](https://developers.google.com/machine-learning/crash-course/logistic-regression/loss-regularization?hl=zh-cn)：讲二分类为什么用对数损失（交叉熵）而不是平方误差。
+- [动手学深度学习：交叉熵损失](https://zh.d2l.ai/chapter_linear-classification/softmax-regression.html#sec-softmax-regression-loss-func)：从最大似然推导多分类交叉熵，并给出它对 softmax 输出的梯度。
+- [Visual Information Theory](https://colah.github.io/posts/2015-09-Visual-Information/)（英文）：Chris Olah 用图解讲熵、交叉熵和 KL 散度，想弄懂交叉熵名字的来历就读这篇。

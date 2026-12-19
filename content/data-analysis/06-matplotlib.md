@@ -132,3 +132,11 @@ plt.show()
 - `plt.plot/bar/hist/scatter` 分别画折线图、柱状图、直方图和散点图。
 - 用 `title`、`xlabel`、`ylabel`、`legend` 让图表信息完整。
 - `plt.subplots` 一次画多个子图；Pandas 的 `.plot()` 可以快速出图。
+
+## 扩展阅读
+
+- [Matplotlib 教程](https://www.runoob.com/matplotlib/matplotlib-tutorial.html)：菜鸟教程中文系列，折线图、柱状图、直方图、散点图和子图都有单独小节可查。
+- [Pyplot tutorial](https://matplotlib.org/stable/tutorials/pyplot.html)（英文）：Matplotlib 官方 pyplot 教程，从一条折线讲到标题、坐标轴、多图，是本章写法的源头。
+- [Create multiple subplots using plt.subplots](https://matplotlib.org/stable/gallery/subplots_axes_and_figures/subplots_demo.html)（英文）：官方示例，展示 plt.subplots 的各种排版和共享坐标轴写法，照着改就能用。
+- [Chart visualization](https://pandas.pydata.org/docs/user_guide/visualization.html)（英文）：pandas 官方画图指南，介绍 `.plot()` 能直接画出的各类图表和常用参数。
+- [From Data to Viz](https://www.data-to-viz.com/)（英文）：按数据类型一步步引导你选出合适的图表，还会提醒常见误用，正好延伸“如何选择图表”。

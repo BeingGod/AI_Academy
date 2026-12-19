@@ -133,3 +133,11 @@ print(f"\n共 {len(log)} 条消息")
 - 常见模式：**路由、流水线、主管-工人、写作-评审、辩论/投票**。
 - 代价：成本高、信息丢失、错误传递、难以调试；能用单 Agent 就不要用多 Agent。
 - 设计要点：职责和格式清楚、记录消息日志、评审使用客观标准。
+
+## 扩展阅读
+
+- [How we built our multi-agent research system（Anthropic）](https://www.anthropic.com/research/multi-agent-research-system)（英文）：主管-工人模式的真实案例，讲了并行调研的收益、成本，以及怎样给子 Agent 交代任务。
+- [Don’t Build Multi-Agents（Cognition）](https://cognition.com/blog/dont-build-multi-agents)（英文）：唱反调的工程文章，分析多 Agent 之间信息丢失、决策冲突的问题，和上一篇对照着读。
+- [AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation](https://arxiv.org/abs/2308.08155)（英文）：微软的多 Agent 对话框架论文，展示写作-评审、分工协作等多种组合方式。
+- [Improving Factuality and Reasoning in Language Models through Multiagent Debate](https://arxiv.org/abs/2305.14325)（英文）：多 Agent 辩论的论文：多个模型互相质疑后再给出答案，能减少事实错误。
+- [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657)（英文）：分析大量多 Agent 系统的失败记录并分类，对应本章“多 Agent 的代价”一节。

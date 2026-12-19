@@ -148,3 +148,11 @@ LoRA 只训练不到 1% 的参数，一张消费级显卡就可能微调一个�
 - **对齐**：让模型有用、诚实、无害。RLHF 先用人类偏好训练奖励模型，再用强化学习优化；DPO 更简单；可自动验证的任务可以直接用对错作为奖励。
 - **LoRA** 只训练两个低秩小矩阵，大幅降低微调成本。
 - 改格式先试提示词，补知识先试 RAG，最后才考虑微调。
+
+## 扩展阅读
+
+- [ChatGPT 背后的“功臣”——RLHF 技术详解（Hugging Face 博客）](https://huggingface.co/blog/zh/rlhf)：中文图解 RLHF 的三个步骤：预训练、训练奖励模型、用强化学习微调，和本章内容完全对应。
+- [Training language models to follow instructions with human feedback（InstructGPT 论文）](https://arxiv.org/abs/2203.02155)（英文）：OpenAI 介绍 SFT + RLHF 流程的论文，ChatGPT 的训练方法基本来源于此。
+- [Direct Preference Optimization（DPO 论文）](https://arxiv.org/abs/2305.18290)（英文）：提出 DPO 的论文，说明如何跳过奖励模型、直接用偏好数据训练大模型。
+- [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685)（英文）：LoRA 的原始论文，解释为什么只训练两个低秩小矩阵就能达到接近全量微调的效果。
+- [LoRA 概念指南（Hugging Face PEFT 文档）](https://huggingface.co/docs/peft/main/en/conceptual_guides/lora)（英文）：PEFT 库的官方说明，讲 LoRA 的原理、常用参数和怎样用代码给模型加上 LoRA。

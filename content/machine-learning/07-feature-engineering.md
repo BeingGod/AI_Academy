@@ -195,3 +195,11 @@ print(orders)
 - 缺失值：填补（`SimpleImputer`）。
 - 预处理只能在训练集上 `fit`，用 `Pipeline` 和 `ColumnTransformer` 避免数据泄漏。
 - 好的特征往往比复杂的模型更重要。
+
+## 扩展阅读
+
+- [数值数据：标准化](https://developers.google.com/machine-learning/crash-course/numerical-data/normalization?hl=zh-cn)：Google 速成课程讲为什么要缩放特征，以及线性缩放、Z 分数缩放等方法各适合什么数据。
+- [分类数据：词汇和独热编码](https://developers.google.com/machine-learning/crash-course/categorical-data/one-hot-encoding?hl=zh-cn)：讲怎样把类别特征变成模型能用的数字，说明独热编码为什么比直接编号更合理。
+- [Preprocessing data](https://scikit-learn.org/stable/modules/preprocessing.html#standardization-or-mean-removal-and-variance-scaling)（英文）：官方文档系统介绍 StandardScaler、MinMaxScaler、OneHotEncoder 等预处理工具的用法。
+- [Pipelines and composite estimators](https://scikit-learn.org/stable/modules/compose.html)（英文）：官方文档讲 Pipeline 怎样串起各个步骤、ColumnTransformer 怎样按列分别处理。
+- [Common pitfalls: Data leakage](https://scikit-learn.org/stable/common_pitfalls.html#data-leakage)（英文）：官方专门讲数据泄漏，对照给出错误和正确的写法，看完就明白为什么一定要用流水线。

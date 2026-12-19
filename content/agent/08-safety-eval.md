@@ -148,3 +148,11 @@ Python 入门 → Python 进阶 → 数据处理 → 机器学习的数学
 - 防护：最小权限、沙箱、人工确认、白名单、预算上限、日志审计；安全检查放在程序层，不依赖模型自觉。
 - 评测看结果、过程、成本、安全和稳定性；**pass@k** 衡量“多试能否成功”，**pass^k** 衡量“每次都能成功”。
 - 公开基准有 SWE-bench、GAIA、WebArena、τ-bench 等；实际应用要建立自己的评测集。
+
+## 扩展阅读
+
+- [Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/abs/2302.12173)（英文）：系统研究间接提示词注入的论文，用真实案例展示网页、邮件中藏的指令如何劫持 AI 应用。
+- [The lethal trifecta for AI agents（Simon Willison）](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)（英文）：解释“私有数据 + 不可信内容 + 对外发送”为什么最危险，正是本章强调的组合。
+- [LLM06:2025 Excessive Agency（OWASP）](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)（英文）：OWASP 对“权限过大”风险的说明，列出最小权限、人工确认等具体防护措施。
+- [Demystifying evals for AI agents（Anthropic）](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)（英文）：讲如何为 Agent 搭建评测：设计任务、自动判分、看过程，以及 pass@k 与 pass^k 的区别。
+- [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045)（英文）：提出 pass^k 指标的客服场景基准，说明 Agent 多次运行时的稳定性有多重要。

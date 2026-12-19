@@ -122,3 +122,11 @@ with open("scores.csv", encoding="utf-8") as f:
 - 用 `with open(...) as f` 读写文件，记得写 `encoding="utf-8"`。
 - `"w"` 覆盖、`"a"` 追加、`"r"` 读取。
 - `json.dumps/loads` 在对象和字符串之间转换，`json.dump/load` 直接读写文件。
+
+## 扩展阅读
+
+- [输入与输出：读写文件](https://docs.python.org/zh-cn/3/tutorial/inputoutput.html#reading-and-writing-files)：官方教程讲 open 的模式、with 语句以及 read、readline、write 等文件方法。
+- [输入与输出：使用 json 保存结构化数据](https://docs.python.org/zh-cn/3/tutorial/inputoutput.html#saving-structured-data-with-json)：简短介绍 json.dumps、dump 和 load 怎样在 Python 对象和 JSON 之间转换。
+- [pathlib --- 面向对象的文件系统路径](https://docs.python.org/zh-cn/3/library/pathlib.html)：Path 对象的完整参考，拼路径、判断文件是否存在、遍历目录都有现成方法。
+- [csv --- CSV 文件读写](https://docs.python.org/zh-cn/3/library/csv.html)：csv.reader、DictReader、writer 的官方文档，讲了为什么打开文件时要加 newline=""。
+- [廖雪峰 Python 教程：文件读写](https://liaoxuefeng.com/books/python/io/file/index.html)：讲读文件、写文件、编码和二进制文件，以及忘记关闭文件会带来什么问题。

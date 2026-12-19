@@ -117,3 +117,10 @@ print(bool(0), bool(""), bool("0"), bool([]))
 - 常用类型：`int`、`float`、`str`、`bool`、`None`；
 - `/` 结果是浮点数，`//` 是整除，`%` 是取余，`**` 是乘方；
 - 不同类型混用前，先用 `int()`、`str()` 等转换。
+
+## 扩展阅读
+
+- [Python 速览：数字](https://docs.python.org/zh-cn/3/tutorial/introduction.html#numbers)：官方教程用交互式例子讲加减乘除、整除、取余、乘方和变量赋值，边看边敲最有效。
+- [内置类型：数字类型 int、float、complex](https://docs.python.org/zh-cn/3/builtins/stdtypes.html#numeric-types-int-float-complex)：官方参考列出数字类型支持的全部运算和类型转换规则，遇到细节疑问时来这里查。
+- [浮点算术：问题和限制](https://docs.python.org/zh-cn/3/tutorial/floatingpoint.html)：解释 0.1 + 0.2 为什么不等于 0.3，以及该怎么正确比较和舍入浮点数。
+- [廖雪峰 Python 教程：数据类型和变量](https://liaoxuefeng.com/books/python/basic/data-types/index.html)：从整数、浮点数、字符串、布尔值讲到变量和常量，讲法通俗，适合巩固本章内容。

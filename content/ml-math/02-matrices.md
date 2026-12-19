@@ -129,3 +129,11 @@ print("解：", np.linalg.solve(A, b))  # 推荐：比先求逆更稳定
 - `X @ w` 一次算出所有样本的预测；`(m, n) @ (n, k) → (m, k)`。
 - 矩阵可以看作对向量的变换（旋转、缩放）。
 - `np.linalg.solve` 解线性方程组；`np.eye` 生成单位矩阵。
+
+## 扩展阅读
+
+- [Linear transformations and matrices](https://www.3blue1brown.com/lessons/linear-transformations)（英文）：3Blue1Brown 用动画说明“矩阵就是一种变换”，看完旋转、缩放就有直观感觉了。
+- [Matrix multiplication as composition](https://www.3blue1brown.com/lessons/matrix-multiplication)（英文）：把矩阵乘矩阵解释成两次变换的叠加，顺便讲清为什么乘法顺序不能随便交换。
+- [Inverse matrices, column space, and null space](https://www.3blue1brown.com/lessons/inverse-matrices)（英文）：讲逆矩阵和解线性方程组的几何意义，帮你理解 solve 什么时候有解。
+- [动手学深度学习：矩阵–向量积](https://zh.d2l.ai/chapter_preliminaries/linear-algebra.html#矩阵向量积)：中文讲解矩阵乘向量、矩阵乘矩阵及其形状规则，配有可运行代码。
+- [numpy.linalg.solve](https://numpy.org/doc/stable/reference/generated/numpy.linalg.solve.html)（英文）：NumPy 官方文档，说明 solve 的输入形状、返回值和矩阵不可逆时的报错。

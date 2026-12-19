@@ -148,3 +148,11 @@ print(p == Point(3, 4))
 - `class` 定义类，`__init__` 初始化属性，方法的第一个参数是 `self`。
 - 特殊方法（`__repr__`、`__add__`、`__len__` 等）让对象支持内置语法。
 - 继承可以复用代码，子类可以重写父类的方法，用 `super()` 调用父类。
+
+## 扩展阅读
+
+- [类：初探类](https://docs.python.org/zh-cn/3/tutorial/classes.html#a-first-look-at-classes)：官方教程讲类定义、__init__、实例对象和方法，以及类变量与实例变量的区别。
+- [数据模型：特殊方法名称](https://docs.python.org/zh-cn/3/reference/datamodel.html#special-method-names)：__repr__、__add__、__len__ 等所有魔术方法的官方说明，想让对象支持更多运算时查这里。
+- [dataclasses --- 数据类](https://docs.python.org/zh-cn/3/library/dataclasses.html)：@dataclass 的完整文档，包括默认值、field 和 frozen 等常用选项。
+- [廖雪峰 Python 教程：类和实例](https://liaoxuefeng.com/books/python/oop/class/index.html)：用 Student 类的例子讲类、实例、__init__ 和数据封装，讲法通俗易懂。
+- [廖雪峰 Python 教程：继承和多态](https://liaoxuefeng.com/books/python/oop/extend/index.html)：讲子类继承、方法重写和多态，以及 Python 的“鸭子类型”是怎么回事。

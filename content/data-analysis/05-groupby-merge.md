@@ -111,3 +111,11 @@ print(df.groupby("species")[["petal length (cm)", "petal width (cm)"]].mean().ro
 - `groupby(列)[列].聚合函数()` 分组统计，`agg` 一次算多个指标。
 - `value_counts` 计数，`pivot_table` 生成透视表。
 - `merge` 按键横向合并（注意 `how`），`concat` 纵向拼接。
+
+## 扩展阅读
+
+- [Pandas 分组操作（groupby）](https://www.runoob.com/pandas/pandas-groupby.html)：菜鸟教程中文版，用小例子讲 groupby 加聚合的基本用法，适合先快速建立直觉。
+- [Group by: split-apply-combine](https://pandas.pydata.org/docs/user_guide/groupby.html)（英文）：官方分组指南，用“拆分—应用—合并”的思路讲 groupby 和 agg 的各种用法。
+- [Merge, join, concatenate and compare](https://pandas.pydata.org/docs/user_guide/merging.html)（英文）：官方合并指南，配图讲清 merge 的 how 参数和 concat 的拼接方式。
+- [Reshaping and pivot tables：pivot_table](https://pandas.pydata.org/docs/user_guide/reshaping.html#pivot-table)（英文）：官方透视表小节，演示用 pivot_table 把长表汇总成交叉统计表。
+- [Comparison with SQL](https://pandas.pydata.org/docs/getting_started/comparison/comparison_with_sql.html)（英文）：把 GROUP BY、JOIN 等 SQL 语句一一翻译成 pandas 写法，会 SQL 的同学看这篇上手最快。

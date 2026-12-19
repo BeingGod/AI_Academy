@@ -110,3 +110,11 @@ if __name__ == "__main__":
 - `import` 导入模块，推荐 `import 模块` 或 `import 模块 as 别名`。
 - 常用标准库：`math` 数学、`random` 随机数、`datetime` 日期时间、`collections` 容器。
 - 第三方包用 `pip` 安装。
+
+## 扩展阅读
+
+- [模块](https://docs.python.org/zh-cn/3/tutorial/modules.html)：官方教程讲 import 的各种写法、模块搜索路径、包，以及 __name__ == "__main__" 的作用。
+- [标准库概览](https://docs.python.org/zh-cn/3/tutorial/stdlib.html)：带你快速浏览 os、math、random、datetime 等常用标准库，知道遇到需求时去哪找。
+- [datetime --- 基本日期和时间类型](https://docs.python.org/zh-cn/3/library/datetime.html)：date、datetime、timedelta 的完整参考，strftime 格式代码表尤其常用。
+- [collections --- 容器数据类型](https://docs.python.org/zh-cn/3/library/collections.html)：Counter、defaultdict、deque 等容器的官方文档，每个都配有实用示例。
+- [虚拟环境和包](https://docs.python.org/zh-cn/3/tutorial/venv.html)：讲怎么用 venv 建隔离环境、用 pip 安装第三方包，以后装 NumPy、Pandas 都用得上。

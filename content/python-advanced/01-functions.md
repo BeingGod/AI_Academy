@@ -134,3 +134,11 @@ print(apply(str.upper, ["a", "b"]))
 - `def` 定义函数，`return` 返回结果，没有 `return` 返回 `None`。
 - 参数可以有默认值，可以用关键字传参；`*args` 收集位置参数，`**kwargs` 收集关键字参数。
 - 函数内的变量是局部变量；`lambda` 适合写简短的一次性函数。
+
+## 扩展阅读
+
+- [更多控制流工具：定义函数](https://docs.python.org/zh-cn/3/tutorial/controlflow.html#defining-functions)：官方教程以斐波那契数列为例讲 def、return 和文档字符串，入门函数的好材料。
+- [更多控制流工具：函数定义详解](https://docs.python.org/zh-cn/3/tutorial/controlflow.html#more-on-defining-functions)：系统讲默认参数、关键字参数、*args、**kwargs 和 lambda，比本章更全面。
+- [类：作用域和命名空间](https://docs.python.org/zh-cn/3/tutorial/classes.html#python-scopes-and-namespaces)：讲清局部、全局作用域以及 global、nonlocal，弄懂变量到底在哪里能用。
+- [廖雪峰 Python 教程：函数的参数](https://liaoxuefeng.com/books/python/function/parameter/index.html)：逐一讲五种参数及其组合顺序，还提醒了默认参数用可变对象的大坑。
+- [廖雪峰 Python 教程：匿名函数](https://liaoxuefeng.com/books/python/functional/lambda/index.html)：简短介绍 lambda 的写法和限制，以及它和 map、sorted 搭配的常见用法。

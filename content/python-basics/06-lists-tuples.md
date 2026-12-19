@@ -148,3 +148,11 @@ print(low, high)
 - `append`、`insert`、`pop`、`remove` 增删元素，`sorted()` 返回新列表，`sort()` 原地排序；
 - 列表推导式 `[x for x in seq if cond]` 简洁地生成列表；
 - `b = a` 不是复制，要复制用 `a.copy()`。
+
+## 扩展阅读
+
+- [数据结构：列表详解](https://docs.python.org/zh-cn/3/tutorial/datastructures.html#more-on-lists)：官方教程列出 append、insert、pop、sort 等列表方法，还讲了用列表实现栈和队列。
+- [数据结构：元组和序列](https://docs.python.org/zh-cn/3/tutorial/datastructures.html#tuples-and-sequences)：讲元组的打包与解包、只有一个元素时的写法，以及元组与列表的区别。
+- [排序的技术](https://docs.python.org/zh-cn/3/howto/sorting.html)：官方排序指南，从 sort 和 sorted 讲到 key 参数和多级排序，排序问题基本都能找到答案。
+- [copy --- 浅层及深层拷贝操作](https://docs.python.org/zh-cn/3/library/copy.html)：说明浅拷贝和深拷贝的区别，二维列表复制出问题时一看就明白原因。
+- [廖雪峰 Python 教程：使用list和tuple](https://liaoxuefeng.com/books/python/basic/list-tuple/index.html)：通俗讲解列表和元组的增删改查，以及“可变元组”的陷阱。

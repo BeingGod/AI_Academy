@@ -155,3 +155,10 @@ for output in cases:
 - 实现：循环调用模型 → 解析 Action → 执行工具 → 追加观察；每次都发送完整记录。
 - 必须处理格式错误、工具不存在、工具出错等情况，并**把错误信息反馈给模型**；必须设置**最大步数**。
 - ReAct = 思维链 + 工具：能获取外部信息，并能根据结果调整计划。
+
+## 扩展阅读
+
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)（英文）：ReAct 的原始论文，展示交替“思考—行动—观察”如何比单纯思维链更准确、更少编造。
+- [通过思考-行动-观察循环理解 AI 智能体（Hugging Face Agents 课程）](https://huggingface.co/learn/agents-course/zh-CN/unit1/agent-steps-and-structure)：用一个查天气的例子走完一轮 Thought、Action、Observation 循环，和本章代码思路一致。
+- [思维机制：内部推理与 ReAct 方法（Hugging Face Agents 课程）](https://huggingface.co/learn/agents-course/zh-CN/unit1/thoughts)：解释 Agent 的“思考”步骤在做什么，并对比思维链与 ReAct 的区别。
+- [ReAct 框架（Prompt Engineering Guide）](https://www.promptingguide.ai/zh/techniques/react)：中文讲解 ReAct 提示的格式，并附有论文里问答任务的完整轨迹示例。

@@ -153,3 +153,10 @@ print(a ^ b)    # 对称差：只选了其中一门
 - `counts[k] = counts.get(k, 0) + 1` 是计数的惯用写法；
 - 集合自动去重，支持交、并、差运算；
 - 空字典是 `{}`，空集合是 `set()`。
+
+## 扩展阅读
+
+- [数据结构：字典](https://docs.python.org/zh-cn/3/tutorial/datastructures.html#dictionaries)：官方教程讲字典的创建、按键取值、删除和 in 判断，例子简短清楚。
+- [数据结构：集合](https://docs.python.org/zh-cn/3/tutorial/datastructures.html#sets)：介绍集合去重和交并差运算，还演示了集合推导式。
+- [内置类型：映射类型 dict](https://docs.python.org/zh-cn/3/builtins/stdtypes.html#typesmapping)：dict 全部方法的官方参考，get、setdefault、items 等用法都能在这里查到。
+- [廖雪峰 Python 教程：使用dict和set](https://liaoxuefeng.com/books/python/basic/dict-set/index.html)：解释字典为什么查找快、为什么键必须是不可变对象，帮你理解原理而不只是会用。

@@ -110,3 +110,11 @@ except AssertionError as e:
 - `try/except` 捕获并处理异常，尽量写明具体的异常类型。
 - `else` 在没出错时执行，`finally` 总会执行。
 - 用 `raise` 主动报告错误，用 `assert` 检查假设。
+
+## 扩展阅读
+
+- [错误和异常：异常的处理](https://docs.python.org/zh-cn/3/tutorial/errors.html#handling-exceptions)：官方教程讲 try / except / else 的执行流程和捕获多种异常的写法。
+- [错误和异常：触发异常](https://docs.python.org/zh-cn/3/tutorial/errors.html#raising-exceptions)：讲怎样用 raise 主动抛出异常，后面几节还介绍了 finally 和自定义异常。
+- [内置异常：具体异常](https://docs.python.org/zh-cn/3/builtins/exceptions.html#concrete-exceptions)：ValueError、KeyError、TypeError 等内置异常的官方说明，看到陌生的报错名可来这里查。
+- [简单语句：assert 语句](https://docs.python.org/zh-cn/3/reference/simple_stmts.html#the-assert-statement)：语言参考对 assert 的定义，说明它在 -O 优化模式下会被跳过，所以不能拿来校验用户输入。
+- [廖雪峰 Python 教程：错误处理](https://liaoxuefeng.com/books/python/error-debug-test/error/index.html)：通俗讲解 try 机制、异常的继承关系、调用栈和记录错误，例子贴近实战。

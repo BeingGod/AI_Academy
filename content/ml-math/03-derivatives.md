@@ -133,3 +133,10 @@ plt.show()
 - 链式法则：外层导数 × 内层导数，是反向传播的基础。
 - 梯度是所有偏导数组成的向量，指向函数上升最快的方向。
 - 数值梯度可以用来检验公式梯度是否正确。
+
+## 扩展阅读
+
+- [动手学深度学习：微积分](https://zh.d2l.ai/chapter_preliminaries/calculus.html)：从导数的极限定义讲到偏导数、梯度和链式法则，还提到有限差分的精度问题，和本章完全对应。
+- [The paradox of the derivative](https://www.3blue1brown.com/lessons/derivatives)（英文）：3Blue1Brown《微积分的本质》，用动画讲“瞬时变化率”到底是什么意思。
+- [Visualizing the chain rule and product rule](https://www.3blue1brown.com/lessons/chain-rule-and-product-rule)（英文）：用图形直观解释链式法则和乘积法则，为后面学反向传播打基础。
+- [CS231n：Computing the gradient](https://cs231n.github.io/optimization-1/#computing-the-gradient)（英文）：斯坦福课程笔记，对比数值梯度和解析梯度，说明为什么要用数值梯度做检查。

@@ -147,3 +147,10 @@ for i, code in enumerate(attempts, 1):
 - 步骤之间的依赖构成 **DAG**，拓扑排序给出执行顺序和可并行的步骤。
 - 执行后要检查：偶发错误可重试，确定性错误要**重新规划**，无法完成要如实报告。
 - **反思**：根据客观反馈（如测试结果）改进，是编程 Agent 的核心工作方式。
+
+## 扩展阅读
+
+- [Plan-and-Execute Agents（LangChain 博客）](https://www.langchain.com/blog/planning-agents)（英文）：介绍“先计划后执行”的几种 Agent 架构，以及它和 ReAct 相比在速度、成本上的优势。
+- [Plan-and-Solve Prompting](https://arxiv.org/abs/2305.04091)（英文）：让模型先制定计划再逐步求解的论文，说明先规划能减少漏步骤和计算错误。
+- [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366)（英文）：反思方法的代表论文：Agent 根据失败的反馈写下反思，下一次尝试时改进。
+- [Tree of Thoughts: Deliberate Problem Solving with Large Language Models](https://arxiv.org/abs/2305.10601)（英文）：把推理看成树状搜索，模型可以探索多条思路、回溯和比较，是规划的进阶方法。

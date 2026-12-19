@@ -203,3 +203,11 @@ plt.show()
 - 上下文长度和 API 计费都按 **token** 计算。
 - 每个 token 先换成**编号**，再通过 **embedding 矩阵**查表得到**词向量**。
 - 训练后，意思相近的词向量也相近，可以用**余弦相似度**衡量；向量的加减还能表达“性别”这样的关系。
+
+## 扩展阅读
+
+- [BPE tokenization 算法（Hugging Face 课程）](https://huggingface.co/learn/llm-course/zh-CN/chapter6/5)：一步步演示 BPE 如何训练词表、如何切分新文本，还附有可运行的代码，和本章的例子一一对应。
+- [Tokenizers（Hugging Face 课程）](https://huggingface.co/learn/llm-course/zh-CN/chapter2/4)：对比按字符、按词、按子词三种分词方式，并演示真实分词器如何把文字变成编号。
+- [词嵌入（word2vec）（动手学深度学习）](https://zh.d2l.ai/chapter_natural-language-processing-pretraining/word2vec.html)：讲解 word2vec 的跳元模型和连续词袋模型，弄清词向量是怎么从上下文中训练出来的。
+- [The Illustrated Word2vec（Jay Alammar）](https://jalammar.github.io/illustrated-word2vec/)（英文）：用大量图示解释词向量和“国王 − 男人 + 女人 ≈ 王后”的类比，直观易懂。
+- [Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909)（英文）：把 BPE 引入自然语言处理的原始论文，说明子词分词为什么能解决罕见词和新词的问题。

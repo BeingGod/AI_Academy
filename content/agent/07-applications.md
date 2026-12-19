@@ -118,3 +118,11 @@ for steps in [5, 20, 50]:
 - 数据分析 Agent 常常只用一个“执行代码”的工具，代码必须在沙箱中运行。
 - 每一步都要发送完整历史，Agent 的成本随步数**加速增长**；摘要压缩、精简工具结果、提示缓存可以降低成本。
 - 先试简单方案；步骤不固定、结果可验证、出错可控、值得成本时，再用 Agent。
+
+## 扩展阅读
+
+- [SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering](https://arxiv.org/abs/2405.15793)（英文）：编程 Agent 的代表工作，说明为 Agent 设计好用的命令和界面对修 bug 成功率影响很大。
+- [Introducing deep research（OpenAI）](https://openai.com/index/introducing-deep-research/)（英文）：深度调研 Agent 的官方介绍，讲它如何多轮搜索、阅读网页并生成带引用的报告。
+- [计算机使用工具（Claude 文档）](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)：官方中文文档，介绍 Agent 如何通过截图和鼠标键盘操作电脑，以及相应的安全注意事项。
+- [提示缓存（Claude 文档）](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)：讲提示缓存如何复用重复的前缀以降低费用和延迟，对应本章“Agent 的成本”一节。
+- [AI Agents That Matter](https://arxiv.org/abs/2407.01502)（英文）：指出评价 Agent 不能只看准确率还要看成本，并提醒简单方案常常就够用。

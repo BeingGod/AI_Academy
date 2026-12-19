@@ -236,3 +236,11 @@ plt.show()
 - 全连接层：`dW = A.T @ dZ`，`db = dZ.sum(0)`，`dA = dZ @ W.T`；用形状核对。
 - ReLU 反向：`Z ≤ 0` 处梯度清零；Softmax + 交叉熵：`dZ = (P - Y) / n`。
 - 手写梯度后，用数值梯度检验。
+
+## 扩展阅读
+
+- [动手学深度学习：反向传播](https://zh.d2l.ai/chapter_multilayer-perceptrons/backprop.html)：用计算图推导多层感知机的反向传播，还有手算示例和小批量上的梯度验证。
+- [Backpropagation, intuitively](https://www.3blue1brown.com/lessons/backpropagation/)（英文）：3Blue1Brown 的动画，从“每个样本希望权重怎样变”的角度讲反向传播的直觉。
+- [Backpropagation calculus](https://www.3blue1brown.com/lessons/backpropagation-calculus/)（英文）：上一篇的续集，用链式法则把直觉变成公式，适合对照本章的局部导数推导。
+- [CS231n: Gradients for vectorized operations](https://cs231n.github.io/optimization-2/#gradients-for-vectorized-operations)（英文）：斯坦福课程笔记，用计算图讲反向传播，这一节专门教你用矩阵形状推出 dW 和 dX。
+- [Calculus on Computational Graphs: Backpropagation](https://colah.github.io/posts/2015-08-Backprop/)（英文）：Chris Olah 的经典博客，解释反向传播为什么比逐个参数求导快得多。

@@ -85,3 +85,11 @@ print("第二行少了右引号)
 ## 在自己电脑上安装 Python
 
 学完本站内容后，建议在自己的电脑上安装 Python：到 Python 官网（python.org）下载 Python 3 安装包；安装完成后，在终端输入 `python3` 进入交互模式，或运行 `python3 hello.py` 执行脚本文件。也可以安装 Anaconda，它自带 NumPy、Pandas 等数据科学常用库。
+
+## 扩展阅读
+
+- [使用 Python 的解释器](https://docs.python.org/zh-cn/3/tutorial/interpreter.html)：官方教程讲怎么启动解释器、交互模式怎么用，以及源文件编码，适合刚装好 Python 时对照着试。
+- [廖雪峰 Python 教程：安装Python](https://liaoxuefeng.com/books/python/install/index.html)：手把手演示在 Windows、macOS、Linux 上安装 Python，想在自己电脑上练习可以照着装。
+- [廖雪峰 Python 教程：输入和输出](https://liaoxuefeng.com/books/python/first-program/input-output/index.html)：用简单例子讲 print 输出和 input 输入，是写出第一个交互小程序的好起点。
+- [错误和异常：语法错误](https://docs.python.org/zh-cn/3/tutorial/errors.html#syntax-errors)：官方教程教你看懂 SyntaxError 和 Traceback 指向的位置，碰到报错不再慌。
+- [PEP 8：缩进](https://peps.python.org/pep-0008/#indentation)（英文）：Python 官方代码风格指南，说明为什么统一用 4 个空格缩进，以及注释该怎么写。

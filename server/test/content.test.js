@@ -115,4 +115,10 @@ describe('公开教程接口', () => {
     assert.equal(res.status, 404);
     assert.equal(res.body.error.code, 'NOT_FOUND');
   });
+
+  test('外部链接在新标签页打开', async () => {
+    const res = await client.get('/api/courses/py/lessons/hello');
+    assert.equal(res.status, 200);
+    assert.match(res.body.lesson.html, /<a href="https:\/\/docs\.python\.org\/zh-cn\/3\/tutorial\/datastructures\.html" target="_blank" rel="noopener noreferrer">/);
+  });
 });

@@ -158,3 +158,11 @@ for k in [1, 3]:
 - 字面匹配找不到同义表达，所以要用**向量模型**做语义检索，常配合关键词检索和重排序。
 - 提示词要求模型只根据资料回答、注明出处、资料没有就说没有。
 - 检索效果用**召回率@k** 等指标评估。
+
+## 扩展阅读
+
+- [使用 FAISS 进行语义搜索（Hugging Face 课程）](https://huggingface.co/learn/llm-course/zh-CN/chapter5/6)：动手把文档变成向量、存进 FAISS 并按问题检索，就是 RAG 检索环节的完整实践。
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)（英文）：提出 RAG 这个名字的原始论文，展示了“先检索、再生成”如何提升知识类问答的效果。
+- [Retrieval-Augmented Generation for Large Language Models: A Survey](https://arxiv.org/abs/2312.10997)（英文）：RAG 综述，系统整理了切分、检索、重排序、评估等各个环节的方法，适合想深入的同学。
+- [Contextual Retrieval（Anthropic）](https://www.anthropic.com/research/contextual-retrieval)（英文）：介绍给文本块补充上下文、结合关键词检索和重排序来提升召回率的实用方法，附有实验数据。
+- [Semantic Search（Sentence Transformers 文档）](https://sbert.net/examples/sentence_transformer/applications/semantic-search/README.html)（英文）：向量模型库的官方示例，讲清对称与非对称检索，并给出几行代码实现语义搜索。

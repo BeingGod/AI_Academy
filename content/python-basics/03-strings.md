@@ -121,3 +121,10 @@ print(f"[{name:>6}] [{name:<6}] [{rank:03d}]")   # 右对齐、左对齐、补�
 - 字符串不可变，方法都返回新字符串；
 - `split()` 和 `join()` 是一对：一个拆分，一个连接；
 - 用 f-string 拼接变量和控制格式。
+
+## 扩展阅读
+
+- [Python 速览：文本](https://docs.python.org/zh-cn/3/tutorial/introduction.html#text)：官方教程讲引号、转义字符、索引和切片，配有直观的下标示意图，帮你记清切片边界。
+- [内置类型：字符串的方法](https://docs.python.org/zh-cn/3/builtins/stdtypes.html#string-methods)：split、join、strip、replace 等字符串方法的完整清单和说明，写代码时随手查。
+- [输入与输出：格式化字符串字面值](https://docs.python.org/zh-cn/3/tutorial/inputoutput.html#formatted-string-literals)：讲 f-string 的写法，以及保留小数、对齐宽度等格式说明符的用法。
+- [廖雪峰 Python 教程：字符串和编码](https://liaoxuefeng.com/books/python/basic/string-encoding/index.html)：从 ASCII、Unicode 讲到 UTF-8，弄明白中文乱码从哪来，顺带复习字符串格式化。

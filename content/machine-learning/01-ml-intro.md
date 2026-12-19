@@ -142,3 +142,11 @@ plt.show()
 - 特征 `X`、标签 `y`；训练用 `fit`，预测用 `predict`，评估用 `score`。
 - 一定要划分测试集，用模型没见过的数据评估。
 - scikit-learn 接口统一，换模型只需改一行。
+
+## 扩展阅读
+
+- [什么是机器学习？](https://developers.google.com/machine-learning/intro-to-ml/what-is-ml?hl=zh-cn)：Google 机器学习入门课的第一讲，用通俗例子讲清监督学习、无监督学习和强化学习的区别。
+- [监督式学习](https://developers.google.com/machine-learning/intro-to-ml/supervised?hl=zh-cn)：系统梳理数据、特征、标签、模型、训练和评估这些基本概念，正好和本章的术语表一一对应。
+- [动手学深度学习：引言](https://zh.d2l.ai/chapter_introduction/index.html)：从生活中的例子讲起，介绍机器学习的关键组件和常见任务类型，帮你先建立整体印象。
+- [Getting Started](https://scikit-learn.org/stable/getting_started.html)（英文）：scikit-learn 官方入门页，几分钟过一遍 fit/predict、流水线和模型评估，就是本章用的统一接口。
+- [Toy datasets](https://scikit-learn.org/stable/datasets/toy_dataset.html)（英文）：官方介绍鸢尾花、葡萄酒、乳腺癌等自带数据集的来源和字段，本关的例子都会用到它们。

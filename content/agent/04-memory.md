@@ -143,3 +143,10 @@ for query in ["推荐一些适合学生的午餐食物", "我该怎么继续学�
 - Agent 可以把计划和进度**写进文件**，作为不占上下文的外部草稿纸。
 - **长期记忆**存在外部，写入时提取值得记住的信息，读取时按**相关度、时间、重要性**检索，原理与 RAG 相同。
 - 记忆的难点：记什么、记错、过时、被污染、隐私。
+
+## 扩展阅读
+
+- [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442)（英文）：“斯坦福小镇”论文，提出按相关度、时间、重要性检索记忆，正是本章长期记忆示例的来源。
+- [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)（英文）：借鉴操作系统的内存分层，让模型自己管理上下文和外部存储，突破上下文窗口限制。
+- [Effective context engineering for AI agents（Anthropic）](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)（英文）：讲长任务中如何压缩上下文、记笔记、精简工具结果，对应本章的短期记忆管理。
+- [Memory overview（LangChain 文档）](https://docs.langchain.com/oss/python/concepts/memory)（英文）：框架文档里的记忆概念介绍，区分短期和长期记忆，并说明不同类型记忆的写入与读取方式。

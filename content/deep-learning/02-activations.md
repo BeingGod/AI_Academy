@@ -143,3 +143,10 @@ print("每行和：", p.sum(axis=1))
 - 没有非线性激活函数，多层网络等价于一层。
 - 隐藏层默认用 ReLU；Sigmoid/Tanh 层数多时容易梯度消失。
 - 输出层：回归不用激活，二分类用 Sigmoid，多分类用 Softmax。
+
+## 扩展阅读
+
+- [神经网络：激活函数](https://developers.google.com/machine-learning/crash-course/neural-networks/activation-functions?hl=zh-cn)：Google 速成课程讲 Sigmoid、Tanh、ReLU 的形状和作用，以及非线性为什么必不可少。
+- [动手学深度学习：激活函数](https://zh.d2l.ai/chapter_multilayer-perceptrons/mlp.html#sec-activation-functions)：给出 ReLU、Sigmoid、Tanh 的公式、图像和导数，并用代码把曲线画出来。
+- [动手学深度学习：数值稳定性与模型初始化](https://zh.d2l.ai/chapter_multilayer-perceptrons/numerical-stability-and-init.html)：讲清梯度消失和梯度爆炸的成因，解释 Sigmoid 为什么在深层网络里容易学不动。
+- [Neural Networks and Deep Learning 第 5 章](https://neuralnetworksanddeeplearning.com/chap5.html)（英文）：Nielsen 用实验加推导解释深层网络为什么难训练，把梯度消失问题剖析得很透。

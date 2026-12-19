@@ -196,3 +196,11 @@ plt.show()
 - 动量利用惯性加速；Adam 结合动量和自适应步长，是最常用的默认选择。
 - 学习率调度：先大后小，大模型常配合预热。
 - 防止过拟合：数据增强、L2 正则化、Dropout、早停、批归一化。
+
+## 扩展阅读
+
+- [动手学深度学习：动量法](https://zh.d2l.ai/chapter_optimization/momentum.html)：从狭长山谷里来回震荡的例子出发，讲清动量为什么能抑制震荡、加快收敛。
+- [Why Momentum Really Works](https://distill.pub/2017/momentum/)（英文）：Distill 上的交互式长文，可以拖动学习率和动量参数，实时观察收敛路线的变化。
+- [动手学深度学习：Adam 与 AdamW](https://zh.d2l.ai/chapter_optimization/adam.html)：推导 Adam 的一阶、二阶矩估计和偏差校正，并介绍大模型常用的 AdamW。
+- [动手学深度学习：学习率调度](https://zh.d2l.ai/chapter_optimization/lr-scheduler.html)：介绍阶梯衰减、余弦退火和预热等调度策略，并用实验比较它们的效果。
+- [动手学深度学习：暂退法（Dropout）](https://zh.d2l.ai/chapter_multilayer-perceptrons/dropout.html)：讲 Dropout 的动机和实现细节，解释为什么训练时要除以保留概率、预测时要关掉。

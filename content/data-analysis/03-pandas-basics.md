@@ -116,3 +116,10 @@ print(df["species"].value_counts())
 - `head/describe/dtypes` 快速了解数据。
 - `df["列"]` 取列，`loc` 按标签、`iloc` 按位置取行；用布尔条件筛选。
 - `read_csv/to_csv` 读写 CSV 文件。
+
+## 扩展阅读
+
+- [10 minutes to pandas](https://pandas.pydata.org/docs/user_guide/10min.html)（英文）：pandas 官方十分钟入门，创建、查看、选择、读写数据一条龙，和本章内容几乎一一对应。
+- [Pandas 数据结构 – DataFrame](https://www.runoob.com/pandas/pandas-dataframe.html)：菜鸟教程中文版，讲 DataFrame 的创建方式和 loc 取行等常用操作，例子简单好上手。
+- [How do I select a subset of a DataFrame?](https://pandas.pydata.org/docs/getting_started/intro_tutorials/03_subset_data.html)（英文）：官方图解教程，讲清取列、条件筛选以及 loc 和 iloc 的区别。
+- [How do I read and write tabular data?](https://pandas.pydata.org/docs/getting_started/intro_tutorials/02_read_write.html)（英文）：官方读写数据教程，演示 read_csv、to_csv 以及读进来后怎么快速检查数据。

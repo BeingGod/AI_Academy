@@ -123,3 +123,10 @@ print("同方向不同长度：", cosine(np.array([1, 2]), np.array([10, 20])))
 - 范数是向量的长度；两点间距离 = 差向量的范数。
 - 点积 `a @ b` 是线性模型预测的核心。
 - 余弦相似度衡量方向是否一致，常用于文本和向量检索。
+
+## 扩展阅读
+
+- [Vectors](https://www.3blue1brown.com/lessons/vectors)（英文）：3Blue1Brown《线性代数的本质》第一集，用动画讲向量是什么、加法和数乘的几何意义。
+- [Dot products and duality](https://www.3blue1brown.com/lessons/dot-products)（英文）：3Blue1Brown 讲点积，用投影直观解释点积为什么能衡量两个向量方向是否一致。
+- [动手学深度学习：范数](https://zh.d2l.ai/chapter_preliminaries/linear-algebra.html#sec-lin-algebra-norms)：讲向量长度、夹角以及 L1、L2 范数，并给出代码，正好接上本章的范数和距离。
+- [衡量嵌入的相似度](https://developers.google.com/machine-learning/clustering/dnn-clustering/supervised-similarity?hl=zh-cn)：Google 机器学习课程，对比欧氏距离、余弦和点积三种相似度，并说明各自适用的场景。

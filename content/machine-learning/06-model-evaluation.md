@@ -169,3 +169,11 @@ print("测试集分数：", round(grid.score(X_test, y_test), 3))
 - 混淆矩阵 → 准确率、精确率、召回率、F1；类别不平衡时别只看准确率。
 - 调整概率阈值可以在精确率和召回率之间取舍。
 - 训练分数高、验证分数低是过拟合；用 `GridSearchCV` 自动调参。
+
+## 扩展阅读
+
+- [数据集、泛化和过拟合](https://developers.google.com/machine-learning/crash-course/overfitting?hl=zh-cn)：Google 速成课程讲训练集、验证集、测试集怎么划分以及过拟合的成因，适合配合本章开头阅读。
+- [Cross-validation: evaluating estimator performance](https://scikit-learn.org/stable/modules/cross_validation.html)（英文）：官方文档讲 K 折交叉验证的原理和 cross_val_score 的用法，还配有直观的划分示意图。
+- [分类：准确率、召回率、精确率和相关指标](https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=zh-cn)：用直观的例子解释几种指标的含义和适用场景，特别讲了类别不平衡时该看哪个指标。
+- [Validation curves](https://scikit-learn.org/stable/modules/learning_curve.html#validation-curve)（英文）：官方文档讲验证曲线和学习曲线，教你从图上判断模型是过拟合还是欠拟合。
+- [Tuning the hyper-parameters of an estimator](https://scikit-learn.org/stable/modules/grid_search.html)（英文）：官方文档介绍 GridSearchCV、RandomizedSearchCV 等调参工具的用法和注意事项。

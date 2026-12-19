@@ -111,3 +111,11 @@ for n in [1, 3, 5, 9]:
 - 模型看到的是 token，不是字母，因此不擅长数字母、精确计算，这类任务应交给工具。
 - 其他局限：知识截止、长上下文中间信息被忽略、迎合用户、不稳定、偏见、不可解释。
 - 应对：核实重要信息、提供资料、允许说不知道、要求出处、使用工具；开发者可以用**自洽性投票**提高准确率。
+
+## 扩展阅读
+
+- [减少幻觉（Claude 文档）](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)：官方中文指南，介绍允许说不知道、要求先引用原文、核验出处等降低幻觉的具体做法。
+- [Why language models hallucinate（OpenAI）](https://openai.com/index/why-language-models-hallucinate/)（英文）：OpenAI 解释幻觉的根源：训练和评测方式会奖励“猜答案”，而不是承认不确定。
+- [Extrinsic Hallucinations in LLMs（Lilian Weng）](https://lilianweng.github.io/posts/2024-07-07-hallucination/)（英文）：全面梳理幻觉的成因、检测方法和缓解手段，资料详实，适合进一步深入。
+- [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172)（英文）：发现模型容易忽略长上下文中间部分信息的论文，对应本章表格里的“长上下文”局限。
+- [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171)（英文）：自洽性投票的原始论文：同一题多次推理、取最多的答案，准确率明显提升。

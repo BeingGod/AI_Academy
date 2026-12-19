@@ -110,3 +110,9 @@ Agent 的“自主”是可以调节的。按照人参与的程度，大致可�
 - 组成：**大模型**（大脑）+ **工具**（手脚）+ **记忆** + **规划**，由“观察 → 思考 → 行动”的**循环**串联。
 - **工作流**的步骤由开发者写死，**Agent** 的步骤由大模型在运行时决定；能用简单方案就不要用 Agent。
 - 自主程度可以调节，不可撤销的操作应保留人工确认。
+
+## 扩展阅读
+
+- [什么是智能体？（Hugging Face Agents 课程）](https://huggingface.co/learn/agents-course/zh-CN/unit1/what-are-agents)：中文入门课程，用生活化的例子讲智能体的“大脑”和“身体”，适合作为本关的配套读物。
+- [Building effective AI agents（Anthropic）](https://www.anthropic.com/research/building-effective-agents)（英文）：区分工作流和 Agent，介绍几种常见模式，并强调“能用简单方案就别用 Agent”。
+- [LLM Powered Autonomous Agents（Lilian Weng）](https://lilianweng.github.io/posts/2023-06-23-agent/)（英文）：经典综述，从规划、记忆、工具使用三个方面拆解 Agent 的组成，本关后面几章都能对上。

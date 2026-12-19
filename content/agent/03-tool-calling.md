@@ -185,3 +185,11 @@ for expr in ["12345 * 6789", "(3 + 4) ** 2 / 7", "__import__('os').listdir('/')"
 - 执行前要检查工具名、必填参数和参数类型，出错时把错误信息反馈给模型。
 - 工具本身要安全：不要用 `eval` 执行模型给出的内容，只提供完成任务所必需的能力。
 - **MCP** 是连接 AI 应用与工具的开放协议，相当于 AI 的 USB 接口。
+
+## 扩展阅读
+
+- [什么是工具？（Hugging Face Agents 课程）](https://huggingface.co/learn/agents-course/zh-CN/unit1/tools)：讲清工具的描述怎样写进提示词、模型如何“调用”工具，并简单介绍了 MCP。
+- [使用 Claude 进行工具使用（Claude 文档）](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)：官方中文文档，演示用 JSON Schema 定义工具、处理调用请求并把结果发回模型的完整流程。
+- [Function calling（OpenAI 文档）](https://developers.openai.com/api/docs/guides/function-calling)（英文）：OpenAI 的函数调用指南，含工具定义、调用流程和写好工具说明的建议。
+- [What is the Model Context Protocol (MCP)?](https://modelcontextprotocol.io/docs/getting-started/intro)（英文）：MCP 官方介绍，说明它为什么被称为 AI 应用的“USB 接口”，以及服务器和客户端的关系。
+- [Writing effective tools for AI agents（Anthropic）](https://www.anthropic.com/research/writing-tools-for-agents)（英文）：工程实践文章，讲怎样设计工具的名称、描述、返回内容和长度，对应本章“设计好工具的要点”。

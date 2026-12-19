@@ -159,3 +159,11 @@ print(f"小批量梯度下降：w = {w:.3f}，b = {b:.3f}")
 - 学习率太小收敛慢，太大会振荡或发散。
 - 拟合直线时，MSE 对 `w`、`b` 的偏导可以用链式法则求出。
 - 实践中常用小批量梯度下降，并通过损失曲线观察训练过程。
+
+## 扩展阅读
+
+- [线性回归：梯度下降](https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent?hl=zh-cn)：Google 机器学习速成课程，配图讲梯度下降拟合直线的过程，以及怎么看损失曲线判断收敛。
+- [线性回归：超参数](https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters?hl=zh-cn)：讲学习率太大、太小分别会怎样，以及批量大小、小批量 SGD 的取舍。
+- [Gradient descent, how neural networks learn](https://www.3blue1brown.com/lessons/gradient-descent)（英文）：3Blue1Brown 用动画讲神经网络如何沿着梯度一步步“下山”，直观又好懂。
+- [动手学深度学习：小批量随机梯度下降](https://zh.d2l.ai/chapter_optimization/sgd.html#sec-minibatch-sgd)：中文讲解随机梯度下降和小批量的原理，以及批量大小如何影响噪声和速度。
+- [An overview of gradient descent optimization algorithms](https://arxiv.org/abs/1609.04747)（英文）：经典综述论文，梳理 SGD、Momentum、Adam 等优化器，想知道梯度下降的进阶版本可以读。

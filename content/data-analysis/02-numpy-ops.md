@@ -113,3 +113,10 @@ print(A @ A)                    # 矩阵乘法
 - `sum/mean/max/std` 等聚合函数可以指定 `axis`。
 - 广播让不同形状的数组可以直接运算，常用于标准化。
 - `@` 是矩阵乘法，`*` 是逐元素乘法。
+
+## 扩展阅读
+
+- [NumPy quickstart：Basic operations](https://numpy.org/doc/stable/user/quickstart.html#basic-operations)（英文）：官方快速入门的运算部分，逐元素运算、按 axis 聚合和 `@` 矩阵乘法都有示例。
+- [Broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html)（英文）：官方广播机制说明，用图示讲清两个形状什么时候能运算，是理解广播最权威的资料。
+- [NumPy 广播(Broadcast)](https://www.runoob.com/numpy/numpy-broadcast.html)：菜鸟教程的中文讲解，用简单例子和规则列表说明广播，适合作为中文补充。
+- [numpy.matmul](https://numpy.org/doc/stable/reference/generated/numpy.matmul.html)（英文）：`@` 运算符背后的函数文档，说明不同维度数组相乘时的形状规则。

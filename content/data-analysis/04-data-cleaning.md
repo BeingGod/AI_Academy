@@ -128,3 +128,11 @@ print(df.reset_index(drop=True))
 - `drop_duplicates` 去重。
 - `.str`、`replace`、`astype`、`to_datetime` 统一格式和类型。
 - 用常识或 IQR 规则识别异常值。
+
+## 扩展阅读
+
+- [Pandas 数据清洗](https://www.runoob.com/pandas/pandas-cleaning.html)：菜鸟教程中文版，覆盖空值、格式错误、错误数据和重复数据的处理，和本章流程很接近。
+- [Working with missing data](https://pandas.pydata.org/docs/user_guide/missing_data.html)（英文）：官方缺失值指南，详细讲 isna、dropna、fillna 和插值，想深入了解缺失值就看这篇。
+- [Working with text data](https://pandas.pydata.org/docs/user_guide/text.html)（英文）：官方 `.str` 字符串方法指南，去空格、大小写转换、替换等统一格式的操作都在这里。
+- [pandas.DataFrame.drop_duplicates](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html)（英文）：去重函数的官方文档，说明 subset 和 keep 参数怎么控制按哪些列去重、保留哪一条。
+- [数值数据：初始步骤](https://developers.google.com/machine-learning/crash-course/numerical-data/first-steps?hl=zh-cn)：Google 机器学习速成课程，讲建模前如何用统计量和图表检查数据、发现离群值。

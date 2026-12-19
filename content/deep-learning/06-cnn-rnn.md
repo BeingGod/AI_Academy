@@ -153,3 +153,11 @@ RNN 训练时，梯度要沿着时间一步步往回传，序列一长就会出�
 - CNN 靠局部连接、权重共享、层层抽象来高效处理图像；池化用于缩小特征图。
 - RNN 用隐藏状态记住序列信息，长序列容易梯度消失；LSTM/GRU 用门结构缓解。
 - Transformer 用注意力机制取代循环，是大模型的基础。
+
+## 扩展阅读
+
+- [CNN Explainer](https://poloclub.github.io/cnn-explainer/)（英文）：交互式可视化，在浏览器里逐层点开一个真实的 CNN，看卷积、ReLU 和池化各做了什么。
+- [动手学深度学习：图像卷积](https://zh.d2l.ai/chapter_convolutional-neural-networks/conv-layer.html)：从互相关运算讲起，演示边缘检测卷积核，以及怎样从数据中学出卷积核。
+- [CS231n: Convolutional Neural Networks](https://cs231n.github.io/convolutional-networks/)（英文）：斯坦福经典笔记，详细讲卷积层的尺寸计算、参数共享、池化层和经典网络结构。
+- [动手学深度学习：循环神经网络](https://zh.d2l.ai/chapter_recurrent-neural-networks/rnn.html)：讲隐藏状态怎样保存序列信息，以及怎样用 RNN 搭一个字符级语言模型。
+- [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/)（英文）：经典的图解博客，一步步拆开 LSTM 的遗忘门、输入门和输出门，看完就懂“门”的含义。

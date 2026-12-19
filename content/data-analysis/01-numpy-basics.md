@@ -107,3 +107,10 @@ print(rng.normal(0, 1, size=(2, 3)))  # 标准正态分布
 - `shape`、`dtype` 是最常看的属性。
 - `m[行, 列]` 索引，`:` 取整个维度；布尔索引用来筛选数据。
 - `reshape` 改变形状，`.T` 转置。
+
+## 扩展阅读
+
+- [NumPy: the absolute basics for beginners](https://numpy.org/doc/stable/user/absolute_beginners.html)（英文）：NumPy 官方入门指南，从创建数组、看 shape 到 reshape 都配了图，适合把本章内容系统过一遍。
+- [NumPy 创建数组](https://www.runoob.com/numpy/numpy-array-creation.html)：菜鸟教程的中文速查页，把 zeros、ones、arange、linspace 等创建方法和参数逐个列清楚。
+- [Indexing on ndarrays：Boolean array indexing](https://numpy.org/doc/stable/user/basics.indexing.html#boolean-array-indexing)（英文）：官方索引指南，讲清切片和布尔索引的规则，筛选数据前看一遍能少踩坑。
+- [Random Generator](https://numpy.org/doc/stable/reference/random/generator.html)（英文）：官方推荐的 `default_rng` 随机数用法，介绍各种随机分布和固定种子的写法。

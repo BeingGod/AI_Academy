@@ -121,3 +121,11 @@ for seed in range(5):
 - 生成时按概率抽样，所以同一个问题的回答可能不同。
 - “大”指参数量、训练数据和算力都很大；规模变大会带来更强、更通用的能力。
 - 大模型不是搜索引擎，有知识截止日期，说得流畅不等于说得对。
+
+## 扩展阅读
+
+- [语言模型（动手学深度学习）](https://zh.d2l.ai/chapter_recurrent-neural-networks/language-model.html)：从 n 元语法讲起，解释语言模型如何估计下一个词的概率，正好接着本章的二元语法例子往下学。
+- [Transformers 是如何工作的？（Hugging Face 课程）](https://huggingface.co/learn/llm-course/zh-CN/chapter1/4)：梳理 GPT、BERT 等模型的发展脉络和预训练、微调的思路，配图清楚，适合建立整体印象。
+- [Intro to Large Language Models（Andrej Karpathy）](https://www.youtube.com/watch?v=zjkBMFhNj_g)（英文）：一小时的科普讲座，用通俗的比喻讲清大模型是什么、怎么训练、能做什么、有哪些风险。
+- [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361)（英文）：提出规模定律的原始论文，用实验说明参数量、数据量、算力增加时模型效果如何稳定提升。
+- [Language Models are Few-Shot Learners（GPT-3 论文）](https://arxiv.org/abs/2005.14165)（英文）：GPT-3 原始论文，展示只在提示里给几个例子就能完成新任务的能力，是大模型时代的里程碑。

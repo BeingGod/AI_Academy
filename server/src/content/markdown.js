@@ -57,6 +57,15 @@ function extractText(tokens) {
 
 md.renderer.rules.fence = (tokens, idx, options, env) => renderFence(tokens[idx], env.lesson);
 
+md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+  const token = tokens[idx];
+  if (/^https?:\/\//i.test(token.attrGet('href') ?? '')) {
+    token.attrSet('target', '_blank');
+    token.attrSet('rel', 'noopener noreferrer');
+  }
+  return self.renderToken(tokens, idx, options);
+};
+
 const CHALLENGE_PARTS = new Set(['starter', 'test', 'solution']);
 const emptyEnv = () => ({ lesson: { course: '', lesson: '', examples: [] } });
 

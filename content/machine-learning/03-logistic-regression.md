@@ -135,3 +135,10 @@ print("第一朵花的概率：", dict(zip(iris.target_names, p.round(3))))
 - `predict_proba` 输出概率，可以按业务需要调整判定阈值。
 - 逻辑回归的决策边界是直线（平面），属于线性分类器。
 - 特征范围差别大时，先用 `StandardScaler` 标准化。
+
+## 扩展阅读
+
+- [逻辑回归：使用 S 型函数计算概率](https://developers.google.com/machine-learning/crash-course/logistic-regression/sigmoid-function?hl=zh-cn)：Google 速成课程讲 Sigmoid 怎样把线性分数变成概率，后面几节还讲了对数损失和正则化。
+- [Logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)（英文）：官方文档讲 LogisticRegression 的二分类和多分类形式、正则化参数 C 以及各种求解器。
+- [动手学深度学习：softmax 回归](https://zh.d2l.ai/chapter_linear-classification/softmax-regression.html)：讲多分类时怎样用 Softmax 输出概率、用交叉熵训练，是本章“多分类”一节的延伸。
+- [阈值和混淆矩阵](https://developers.google.com/machine-learning/crash-course/classification/thresholding?hl=zh-cn)：讲怎样根据业务代价调整分类阈值，正好衔接本章的阈值讨论和下一章的模型评估。
