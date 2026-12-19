@@ -59,6 +59,10 @@ docker compose exec api node scripts/create-admin.js <用户名> --reset   # 忘
 
 其他用户由管理员在网站「管理后台」创建。
 
+## AI 助教
+
+在线运行页和编程挑战页的「🤖 AI 提示」、AI 课程问答页 `/ask` 由 DeepSeek 大模型提供，需要登录使用。在 `.env` 中填写 `DEEPSEEK_API_KEY`（只能写在 `.env` 里，绝不提交），执行 `docker compose up -d` 生效；未配置时这些入口自动隐藏。每人每天次数、全站上限、模型与推理强度等见 `.env.example` 中的 `AI_*`、`DEEPSEEK_*` 配置。临时关闭：设 `AI_ENABLED=false` 后执行 `docker compose up -d`。
+
 ## 编写教程
 
 内容格式的完整说明见 [SPEC 第 8 节](docs/SPEC.md#8-内容格式)，下面是要点。

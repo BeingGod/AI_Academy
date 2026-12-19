@@ -158,6 +158,20 @@ const MIGRATIONS = [
     PRIMARY KEY (user_id, course_slug)
   );
   `,
+  `
+  CREATE TABLE ai_requests (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('hint', 'ask')),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'ok', 'failed', 'aborted')),
+    prompt_tokens INTEGER,
+    completion_tokens INTEGER,
+    created_at INTEGER NOT NULL,
+    finished_at INTEGER
+  );
+  CREATE INDEX ai_requests_user ON ai_requests(user_id, created_at);
+  CREATE INDEX ai_requests_created ON ai_requests(created_at);
+  `,
 ];
 
 export function openDatabase(file) {

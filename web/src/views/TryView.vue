@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router';
 import { api, lessonPath } from '../api.js';
 import { setTitle } from '../format.js';
+import AiHint from '../components/AiHint.vue';
 import CodeEditor from '../components/CodeEditor.vue';
 import StatusBlock from '../components/StatusBlock.vue';
 import { buildSrcdoc, newChannel } from '../runners/web.js';
@@ -22,6 +23,13 @@ let channel = '';
 let python = null;
 
 const isPython = computed(() => example.value?.lang === 'python');
+const outputText = computed(() =>
+  logs.value
+    .filter((item) => item.level !== 'image')
+    .map((item) => item.text)
+    .join('\n'),
+);
+
 const LANG_LABEL = { html: 'HTML', css: 'CSS', js: 'JavaScript', python: 'Python' };
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -103,6 +111,7 @@ watch(() => route.fullPath, load, { immediate: true });
         · 实例 {{ example.n }}
       </span>
       <span v-if="isPython && pyStatus.status !== 'idle'" class="muted small">{{ PY_STATUS_TEXT(pyStatus) }}</span>
+      <AiHint kind="example" :course="example.course.slug" :lesson="example.lesson.slug" :n="example.n" :code="code" :output="outputText" />
       <button class="btn btn-gray btn-sm" type="button" @click="reset">恢复代码</button>
       <button v-if="running" class="btn btn-danger btn-sm" type="button" @click="stop">停止</button>
       <button class="btn btn-sm" type="button" :disabled="running" @click="run">

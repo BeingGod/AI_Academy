@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { aiState, loadAiStatus } from '../ai.js';
 import { loadCatalog } from '../catalog.js';
 import { ensureSession, loadRegistration, logout, session } from '../session.js';
 
@@ -13,6 +14,7 @@ onMounted(() => {
   loadCatalog().catch(() => {});
   ensureSession();
   loadRegistration();
+  loadAiStatus();
 });
 
 watch(
@@ -45,6 +47,7 @@ async function doLogout() {
       </router-link>
       <nav class="nav" :class="{ open: menuOpen }">
         <router-link to="/" exact-active-class="router-link-active" active-class="">学习地图</router-link>
+        <router-link v-if="aiState.enabled" to="/ask">AI 问答</router-link>
         <router-link v-if="session.user" to="/me">我的学习</router-link>
         <router-link v-if="session.user?.role === 'admin'" to="/admin">管理后台</router-link>
       </nav>

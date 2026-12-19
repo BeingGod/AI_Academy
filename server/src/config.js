@@ -47,6 +47,18 @@ export function loadConfig(env = process.env) {
       pass: env.SMTP_PASS || '',
       from: env.MAIL_FROM || env.SMTP_USER || '',
     },
+    ai: {
+      enabled: env.AI_ENABLED !== 'false',
+      apiKey: env.DEEPSEEK_API_KEY || '',
+      baseUrl: (env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/+$/, ''),
+      model: env.DEEPSEEK_MODEL || 'deepseek-flash',
+      reasoningEffort: env.DEEPSEEK_REASONING_EFFORT || 'low',
+      maxTokens: toInt(env.AI_MAX_TOKENS, 2000),
+      timeoutMs: toInt(env.AI_TIMEOUT_SECONDS, 90) * 1000,
+      userDailyLimit: toInt(env.AI_USER_DAILY_LIMIT, 50),
+      globalDailyCap: toInt(env.AI_GLOBAL_DAILY_CAP, 2000),
+      perMinuteLimit: toInt(env.AI_PER_MINUTE_LIMIT, 6),
+    },
     production: env.NODE_ENV === 'production',
   };
 }

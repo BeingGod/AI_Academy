@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, lessonPath } from '../api.js';
 import { loadCourse } from '../catalog.js';
+import { aiState, loadAiStatus } from '../ai.js';
 import { setTitle } from '../format.js';
 import { isBookmarked, isCompleted, session, setBookmarked, setCompleted } from '../session.js';
 import StatusBlock from '../components/StatusBlock.vue';
@@ -51,6 +52,7 @@ async function load() {
 }
 
 watch(() => [courseSlug.value, lessonSlug.value], load, { immediate: true });
+loadAiStatus();
 
 function onContentClick(event) {
   const anchor = event.target.closest('a');
@@ -116,6 +118,7 @@ async function toggle(kind) {
           <button class="btn btn-plain" :class="{ active: bookmarked }" type="button" :disabled="busy" @click="toggle('bookmark')">
             {{ bookmarked ? '★ 已收藏' : '☆ 收藏' }}
           </button>
+          <router-link v-if="aiState.enabled" class="btn btn-ai" :to="{ name: 'ask', query: { course: course.slug, lesson: lesson.slug } }">🤖 有疑问？问 AI</router-link>
           <span v-if="!session.user && session.ready" class="muted" style="font-size: 13px">登录后可记录学习进度</span>
           <span v-if="actionError" class="error-text" style="font-size: 13px">{{ actionError }}</span>
         </div>

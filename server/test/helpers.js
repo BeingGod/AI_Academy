@@ -74,11 +74,12 @@ export async function startServer(overrides = {}) {
     emailCodeRateLimit: 1000,
     ...overrides,
   };
-  const { mailer = { configured: false, async send() {} } } = overrides;
+  const { mailer = { configured: false, async send() {} }, llm = { configured: false } } = overrides;
   delete config.mailer;
+  delete config.llm;
   const db = openDatabase(config.dbPath);
   reindex(db, config.contentDir);
-  const app = createApp({ db, config, mailer });
+  const app = createApp({ db, config, mailer, llm });
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;

@@ -24,6 +24,8 @@
 | 编程挑战 | 编辑器写代码，浏览器内运行隐藏测试，通过后提交记录 | 是 |
 | 经验与等级 | 读完章节、答对练习、通关得经验；Lv1–Lv10；徽章墙 | 是 |
 | 站内搜索 | 按关卡名、章节标题、正文关键词搜索（走数据库全文索引） | 否 |
+| AI 编程助教 | 在线运行页、编程挑战页的「🤖 AI 提示」：把当前代码和运行结果发给大模型，流式返回提示；挑战只给思路、不给完整答案 | 是 |
+| AI 课程问答 | `/ask` 页面：先在全站教程中检索相关小节（RAG），再让大模型据此回答并标注参考章节；章节页可带上当前章节提问 | 是 |
 | 注册 | 完全开放注册，无需邀请码；必须填写邮箱并通过邮箱验证码验证，注册后自动登录 | — |
 | 登录 / 退出 / 修改密码 | 用户名 + 密码登录；管理员也可在后台直接创建账号 | — |
 | 学习进度 / 收藏 | 章节「标记为已学完」、收藏；个人中心显示等级、徽章、各关进度与收藏 | 是 |
@@ -32,7 +34,7 @@
 
 ### 1.2 不做
 
-找回密码（由管理员重置）、用邮箱登录、笔记/评论、排行榜、服务端执行用户代码、接入大模型 API、在网页上编辑教程内容、HTTPS。
+找回密码（由管理员重置）、用邮箱登录、笔记/评论、排行榜、服务端执行用户代码、在网页上编辑教程内容、HTTPS。
 教程内容由开发者编辑 Markdown / JSON 文件维护，部署时自动重建索引。
 
 ## 2. 内容
@@ -80,6 +82,7 @@
 | `quiz_attempts` | `id`、`user_id`、`course_slug`、`kind`（level/skip）、`questions`（JSON）、`started_at`、`expires_at`、`submitted_at`、`score`、`total`、`passed` | 测验记录 |
 | `practice_solved` | `user_id`、`course_slug`、`qid`、`solved_at` | 已答对的章末练习 |
 | `challenge_passes` | `user_id`、`course_slug`、`code`、`passed_at`、`updated_at` | 编程挑战通过记录 |
+| `ai_requests` | `id`、`user_id`、`kind`（hint/ask）、`status`（pending/ok/failed/aborted）、`prompt_tokens`、`completion_tokens`、`created_at`、`finished_at` | AI 调用记录，用于每日限额与用量统计（不保存提问内容） |
 | `meta` | `key`、`value` | 迁移版本、最后索引时间等 |
 
 - **建索引**：在一个事务内扫描 `content/`，渲染 Markdown、提取纯文本与实例，整体替换 `courses`/`lessons`/`questions`/`challenges` 并重建 `lessons_fts`；返回教程数、章节数、耗时。失败时回滚，旧索引保持可用。
@@ -137,12 +140,23 @@
 | `PUT` / `DELETE /api/me/progress/:course/:lesson` | 标记/取消已学完 | 登录 |
 | `GET /api/me/bookmarks` | 我的收藏（含教程与章节标题） | 登录 |
 | `PUT` / `DELETE /api/me/bookmarks/:course/:lesson` | 收藏/取消收藏 | 登录 |
+| `GET /api/ai/status` | AI 功能是否开放；登录时返回今日已用/剩余次数 | 公开 |
+| `POST /api/ai/hint` | AI 提示（`kind`：`challenge`/`example`，`course`、`lesson`、`n`、`code`、`output`、可选 `question`），流式返回 | 登录 |
+| `POST /api/ai/ask` | AI 课程问答（`question`、可选 `course`/`lesson`/`history`），流式返回 | 登录 |
 | `GET /api/admin/users` | 用户列表 | 管理员 |
 | `POST /api/admin/users` | 创建用户 | 管理员 |
 | `PATCH /api/admin/users/:id` | 改显示名、角色、状态，或重置密码 | 管理员 |
 | `GET /api/admin/index` | 索引状态（教程数、章节数、最后索引时间） | 管理员 |
 | `POST /api/admin/reindex` | 重建教程索引 | 管理员 |
 | `GET /api/admin/stats` | 各关测验人次与通过率、挑战通过人数、题目正确率 | 管理员 |
+
+**AI 接口**（2026-12-19 新增）：
+- 大模型用 DeepSeek（OpenAI 兼容的 `/chat/completions`，默认 `deepseek-flash`、推理强度 `low`），API key 只放在 `.env` 的 `DEEPSEEK_API_KEY`；未配置或 `AI_ENABLED=false` 时前端隐藏入口，接口返回 503。
+- 响应为 NDJSON 流（`application/x-ndjson`，带 `X-Accel-Buffering: no`），每行一个事件：`start`（剩余次数；问答附带 `sources` 参考章节）→ `thinking` → 若干 `delta`（正文片段）→ `done` 或 `error`。参数错误、未登录、超限等在流开始前以普通 JSON 错误返回。
+- 提示：服务端按 `course`/`lesson`/`n` 自行读取题面、初始代码、测试用例或教程原始代码，**不把参考答案发给模型**，提示词要求只给思路；学生代码截取前 12000 字符、运行结果截取后 3000 字符。
+- 问答（RAG）：把已开放关卡的章节按 h2/h3 小节切块（单块约 900 字），中文按字二元组、英文按单词分词，BM25 打分（标题命中加权，过滤“什么/怎么”等问句词；限定章节时当前章节加权），每章最多取 2 块、共 5 块作为【课程资料】，要求模型用 [n] 标注出处。索引在内存中，随教程重建自动失效。
+- 限额：每位学员每天 `AI_USER_DAILY_LIMIT` 次（默认 50，北京时间零点重置，管理员不限）、全站每天 `AI_GLOBAL_DAILY_CAP` 次、每人每分钟 `AI_PER_MINUTE_LIMIT` 次；上游失败不计次数。
+- 前端用 markdown-it（`html: false`）渲染回答，外链新标签页打开，[n] 渲染为跳转到对应章节的角标。
 
 章节 HTML 由服务端从 Markdown 生成，禁用原始 HTML 透传（markdown-it `html: false`）；实例的「尝试一下」渲染为在新标签页打开的 `/try/:course/:lesson/:n` 链接。
 
@@ -157,6 +171,7 @@
 | `/:course/:lesson` | 章节阅读页（登录后显示「标记为已学完」「收藏」） | 公开 |
 | `/try/:course/:lesson/:n` | 在线运行页 | 公开 |
 | `/search?q=` | 搜索结果 | 公开 |
+| `/ask` | AI 课程问答（`?course=&lesson=` 限定当前章节；对话保存在本标签页 sessionStorage） | 公开（提问需登录） |
 | `/login`、`/register` | 登录、注册（邮箱验证码） | 公开 |
 | `/me` | 个人中心：等级、徽章墙、各关进度、收藏、修改密码 | 登录 |
 | `/admin` | 管理后台：用户管理、索引管理、闯关统计 | 管理员 |

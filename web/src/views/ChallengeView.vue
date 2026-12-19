@@ -5,6 +5,7 @@ import { api } from '../api.js';
 import { loadCourse } from '../catalog.js';
 import { formatTime, setTitle } from '../format.js';
 import { applyGameState, levelState, session } from '../session.js';
+import AiHint from '../components/AiHint.vue';
 import CodeEditor from '../components/CodeEditor.vue';
 import StatusBlock from '../components/StatusBlock.vue';
 import BadgeDialog from '../components/BadgeDialog.vue';
@@ -28,6 +29,13 @@ const slug = computed(() => route.params.course);
 const draftKey = computed(() => `academy:challenge:${slug.value}`);
 const state = computed(() => levelState(slug.value));
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+const outputText = computed(() =>
+  logs.value
+    .filter((item) => item.level !== 'image')
+    .map((item) => item.text)
+    .join('\n'),
+);
+
 
 function log(level, text, extra = {}) {
   logs.value.push({ level, text, ...extra });
@@ -136,6 +144,7 @@ onBeforeUnmount(() => python?.dispose());
         <router-link :to="`/${course.slug}`">第 {{ course.level }} 关 {{ course.title }}</router-link> › 编程挑战：{{ challenge.title }}
       </span>
       <span v-if="pyStatus.status !== 'idle' && pyStatus.status !== 'ready'" class="muted small">{{ PY_STATUS_TEXT(pyStatus) }}</span>
+      <AiHint kind="challenge" :course="course.slug" :code="code" :output="outputText" />
       <button class="btn btn-gray btn-sm" type="button" @click="reset">恢复初始代码</button>
       <button v-if="running" class="btn btn-danger btn-sm" type="button" @click="stop">停止</button>
       <button class="btn btn-plain btn-sm" type="button" :disabled="running" @click="execute(false)">运行 <kbd style="color: inherit">{{ isMac ? '⌘' : 'Ctrl' }}+Enter</kbd></button>

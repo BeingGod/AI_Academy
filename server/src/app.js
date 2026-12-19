@@ -1,7 +1,9 @@
 import express from 'express';
 import { csrfGuard, requireAdmin, requireUser, sessionMiddleware } from './auth/middleware.js';
 import { errorHandler, sendError } from './http.js';
+import { createLlm } from './ai/llm.js';
 import { adminRouter } from './routes/admin.js';
+import { aiRouter } from './routes/ai.js';
 import { authRouter } from './routes/auth.js';
 import { contentRouter } from './routes/content.js';
 import { gameRouter } from './routes/game.js';
@@ -9,7 +11,12 @@ import { meRouter } from './routes/me.js';
 import { registerRouter } from './routes/register.js';
 import { createMailer } from './mail.js';
 
-export function createApp({ db, config, mailer = createMailer(config.mail, { production: config.production }) }) {
+export function createApp({
+  db,
+  config,
+  mailer = createMailer(config.mail, { production: config.production }),
+  llm = createLlm(config.ai),
+}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy);
@@ -28,6 +35,7 @@ export function createApp({ db, config, mailer = createMailer(config.mail, { pro
   app.use('/api/auth', registerRouter(db, config, mailer));
   app.use('/api/me', requireUser, meRouter(db));
   app.use('/api', gameRouter(db, config));
+  app.use('/api/ai', aiRouter(db, config, llm));
   app.use('/api/admin', requireAdmin, adminRouter(db, config));
   app.use('/api', (req, res) => sendError(res, 404, 'NOT_FOUND', '接口不存在'));
   app.use((req, res) => sendError(res, 404, 'NOT_FOUND', '资源不存在'));
