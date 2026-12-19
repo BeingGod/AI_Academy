@@ -51,8 +51,7 @@ function isDone(level) {
   <section class="hero">
     <div class="container">
       <div>
-        <h1>从 Python 到 AI，一关一关往上走</h1>
-        <p>从 Python 入门开始，一路学到数据处理、机器学习、深度学习，最后是大模型和 Agent。每一章都有图文讲解，代码点一下就能在浏览器里跑，不用装任何软件。学完一关就去闯关，过了就解锁下一关，还能拿到一枚徽章。</p>
+        <h1>零基础学习 AI Agent</h1>
         <div class="hero-actions">
           <router-link v-if="currentLevel" class="btn btn-lg btn-white" :to="`/${currentLevel.slug}`">
             {{ session.game ? `继续第 ${currentLevel.level} 关：${currentLevel.title}` : '从第 1 关开始学' }}
