@@ -15,7 +15,7 @@ const routes = [
   { path: '/register', name: 'register', component: () => import('./views/RegisterView.vue'), meta: { title: '注册' } },
   { path: '/me', name: 'me', component: () => import('./views/MeView.vue'), meta: { title: '我的学习', requiresAuth: true } },
   { path: '/admin', name: 'admin', component: () => import('./views/AdminView.vue'), meta: { title: '管理后台', requiresAdmin: true } },
-  { path: '/ask', name: 'ask', component: () => import('./views/AskView.vue'), meta: { title: 'AI 课程问答' } },
+  { path: '/ask', redirect: '/' },
   { path: '/try/:course/:lesson/:n', name: 'try', component: () => import('./views/TryView.vue'), meta: { title: '在线运行', fullWidth: true } },
   { path: '/:course', name: 'level', component: LevelView },
   { path: '/:course/quiz', name: 'quiz', component: () => import('./views/QuizView.vue'), meta: { requiresAuth: true } },

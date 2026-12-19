@@ -4,6 +4,11 @@ import { ApiError } from './api.js';
 import { session } from './session.js';
 
 export const aiState = reactive({ ready: false, enabled: false, quota: null });
+export const aiChat = reactive({ open: false });
+
+export function openAiChat() {
+  aiChat.open = true;
+}
 
 let pending = null;
 export function loadAiStatus(force = false) {
@@ -103,7 +108,7 @@ export function renderAnswer(text, sources = []) {
     if (tag) return match;
     const source = sources[Number(n) - 1];
     if (!source) return match;
-    const title = md.utils.escapeHtml(`${source.course.title} › ${source.lesson.title}`);
+    const title = md.utils.escapeHtml(`${source.course.title} › ${source.lesson.title}${source.heading ? ` › ${source.heading}` : ''}`);
     return `<a class="cite" href="/${source.course.slug}/${source.lesson.slug}" title="${title}">${n}</a>`;
   });
 }

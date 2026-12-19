@@ -402,11 +402,6 @@ textarea.input { height: auto; padding: 8px 12px; resize: vertical; line-height:
 .ai-answer.streaming > :last-child::after { content: '▍'; color: var(--primary); animation: ai-blink 1s step-start infinite; }
 @keyframes ai-blink { 50% { opacity: 0; } }
 .ai-answer a.cite { display: inline-block; min-width: 16px; height: 16px; padding: 0 4px; margin: 0 1px; border-radius: 8px; background: var(--primary-light); color: var(--primary); font-size: 11px; line-height: 16px; text-align: center; vertical-align: super; text-decoration: none; }
-.ask-page { display: flex; flex-direction: column; min-height: calc(100vh - var(--header-h) - 120px); }
-.ask-head { display: flex; align-items: center; gap: 12px; }
-.ask-head h1 { font-size: 20px; margin: 0; margin-right: auto; }
-.ask-intro { margin: 6px 0 12px; }
-.ask-list { flex: 1; overflow-y: auto; max-height: calc(100vh - 360px); min-height: 240px; padding: 4px 2px 12px; display: flex; flex-direction: column; gap: 12px; }
 .ask-empty { text-align: center; padding: 30px 0; }
 .ask-suggest { margin: 4px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--text-2); cursor: pointer; font-size: 14px; }
 .ask-suggest:hover { border-color: var(--primary); color: var(--primary); }
@@ -416,11 +411,27 @@ textarea.input { height: auto; padding: 8px 12px; resize: vertical; line-height:
 .ask-sources { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ask-sources .tag { white-space: normal; text-decoration: none; }
 .ask-sources .tag:hover { color: var(--primary); }
-.ask-form { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 .ask-context { display: flex; align-items: center; gap: 10px; }
-.ask-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
-.ask-actions .muted { margin-right: auto; }
+.ai-ball { position: fixed; right: 24px; bottom: 24px; z-index: 60; width: 52px; height: 52px; border: 0; border-radius: 50%; background: linear-gradient(135deg, #6b5cff, #056de8); color: #fff; font-size: 24px; line-height: 52px; text-align: center; cursor: pointer; box-shadow: 0 6px 18px rgba(5, 109, 232, .35); transition: transform .15s, box-shadow .15s; }
+.ai-ball:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 10px 24px rgba(5, 109, 232, .45); }
+.ai-ball.open { font-size: 28px; }
+.ai-chat { position: fixed; right: 24px; bottom: 88px; z-index: 60; width: min(420px, calc(100vw - 32px)); height: min(640px, calc(100vh - var(--header-h) - 110px)); display: flex; flex-direction: column; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 40px rgba(18, 18, 18, .18); overflow: hidden; }
+.ai-chat-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, rgba(107, 92, 255, .08), rgba(5, 109, 232, .08)); }
+.ai-chat-head strong { margin-right: auto; }
+.ai-chat-body { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.ai-chat-login { justify-content: center; align-items: center; text-align: center; color: var(--text-2); }
+.ai-chat-foot { border-top: 1px solid var(--border); padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+.ai-chat-foot textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 14px; resize: none; background: #f8f8fa; }
+.ai-chat-foot textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
+.ai-chat-foot .ai-foot-actions { align-items: center; }
+.ai-chat-foot .ai-foot-actions .muted { margin-right: auto; }
+.ai-chat .ask-msg { max-width: 92%; }
+.ai-chat .ask-empty { padding: 10px 0; }
+.ask-context label { display: flex; align-items: center; gap: 6px; color: var(--text-2); cursor: pointer; }
 @media (max-width: 640px) {
-  .ask-msg { max-width: 100%; }
-  .ask-list { max-height: none; }
+  .ai-ball { right: 16px; bottom: 16px; }
+  .ai-chat { inset: var(--header-h) 0 0 0; width: 100vw; height: auto; border-radius: 0; border: 0; }
+  .ai-ball.open { bottom: auto; top: calc(var(--header-h) + 6px); right: 8px; width: 36px; height: 36px; line-height: 36px; font-size: 22px; box-shadow: none; }
+  .ai-chat-head { padding-right: 52px; }
+  .ai-chat .ask-msg { max-width: 100%; }
 }
