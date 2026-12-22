@@ -17,7 +17,7 @@ const MAX_HISTORY_ITEM = 2_000;
 const SITE_ROLE = '你是「智学 AI」编程自学网站的 AI 助教。网站有 8 个关卡：Python 基础、Python 进阶、数据处理、机器学习、深度学习等，最后是大模型和 Agent。学生在浏览器里用 Pyodide 运行 Python（可用 NumPy、Pandas、scikit-learn、Matplotlib，不能联网、不能安装新包）。';
 
 const HINT_RULES = {
-  challenge: `学生正在做「编程挑战」，需要通过测试用例才能过关。请像耐心的老师一样给出提示，帮助学生自己找到答案：
+  challenge: `学生正在做编程题，需要通过测试用例才算完成。请像耐心的老师一样给出提示，帮助学生自己找到答案：
 1. 先说明当前代码的问题：报错是什么意思、哪一行出错，或者逻辑哪里不对。代码已经正确时，直接肯定并说明还能怎么改进。
 2. 再给出修改思路，最多给出一两行关键代码，**绝不能给出完整的答案代码**，也不要把每一步的代码都写出来。
 3. 循序渐进：学生几乎还没写代码时，只讲清第一步该做什么、会用到哪些知识点；学生已经写了一部分时，只针对卡住的那一处给提示。
@@ -145,8 +145,8 @@ export function aiRouter(db, config, llm) {
 
   router.post('/hint', requireUser, perMinute, async (req, res) => {
     const body = req.body ?? {};
-    const kind = body.kind === 'challenge' ? 'challenge' : body.kind === 'example' ? 'example' : null;
-    if (!kind) throw badRequest('kind 只能是 challenge 或 example');
+    const { kind } = body;
+    if (!['challenge', 'exercise', 'example'].includes(kind)) throw badRequest('kind 只能是 challenge、exercise 或 example');
     const course = slug(body.course, '关卡');
     const code = text(body.code, '代码', 20_000).slice(0, MAX_CODE);
     const output = text(body.output, '运行结果', 20_000).slice(-MAX_OUTPUT);
@@ -164,6 +164,23 @@ export function aiRouter(db, config, llm) {
       task = [
         `【关卡】第 ${row.level} 关 ${row.course_title}`,
         `【编程挑战】${row.title}`,
+        `【题目要求】\n${htmlToText(row.html)}`,
+        `【初始代码】\n${fence(row.starter)}`,
+        `【测试用例】（在学生代码之后执行）\n${fence(row.test)}`,
+      ];
+    } else if (kind === 'exercise') {
+      const row = db
+        .prepare(
+          `SELECT e.title, e.html, e.starter, e.test, c.title AS course_title, l.title AS lesson_title
+           FROM exercises e JOIN courses c ON c.slug = e.course_slug
+           JOIN lessons l ON l.course_slug = e.course_slug AND l.slug = e.lesson_slug
+           WHERE e.course_slug = ? AND e.eid = ?`,
+        )
+        .get(course, slug(body.exercise, '编程练习'));
+      if (!row) throw notFound('找不到这道编程练习');
+      task = [
+        `【章节】${row.course_title} › ${row.lesson_title}`,
+        `【编程练习】${row.title}`,
         `【题目要求】\n${htmlToText(row.html)}`,
         `【初始代码】\n${fence(row.starter)}`,
         `【测试用例】（在学生代码之后执行）\n${fence(row.test)}`,
@@ -187,7 +204,7 @@ export function aiRouter(db, config, llm) {
     await streamAnswer(req, res, {
       kind: 'hint',
       messages: [
-        { role: 'system', content: `${SITE_ROLE}\n\n${HINT_RULES[kind]}` },
+        { role: 'system', content: `${SITE_ROLE}\n\n${HINT_RULES[kind === 'example' ? 'example' : 'challenge']}` },
         { role: 'user', content: prompt },
       ],
       head: {},

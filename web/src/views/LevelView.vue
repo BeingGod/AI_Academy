@@ -49,6 +49,7 @@ const loginTo = computed(() => ({ name: 'login', query: { redirect: route.fullPa
         <p>{{ course.summary }}</p>
         <div v-if="course.status === 'open'" class="level-meta">
           <span>{{ course.lessons.length }} 章</span>·<span>{{ course.practiceCount }} 道章末练习</span>·
+          <template v-if="course.exerciseCount"><span>{{ course.exerciseCount }} 道编程练习</span>·</template>
           <span>闯关测验 {{ course.quiz.size }} 题</span>
           <template v-if="course.challenge">·<span>编程挑战</span></template>
           ·<span class="tag tag-gold"><img class="tag-badge" :src="badgeSrc(course.slug)" alt="" />{{ course.badge }}</span>

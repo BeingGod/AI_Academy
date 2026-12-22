@@ -78,7 +78,7 @@ async function reindex() {
     index.value = data.index;
     clearCourseCache();
     await loadCatalog(true);
-    notify(true, `索引已重建：${data.index.courses} 个关卡，${data.index.lessons} 个章节，${data.index.questions} 道题，${data.index.challenges} 个编程挑战`);
+    notify(true, `索引已重建：${data.index.courses} 个关卡，${data.index.lessons} 个章节，${data.index.questions} 道题，${data.index.exercises} 道编程练习，${data.index.challenges} 个编程挑战`);
   } catch (err) {
     notify(false, err.message);
   } finally {
@@ -96,7 +96,7 @@ onMounted(load);
   <div class="card">
     <h2 class="card-title">内容索引</h2>
     <p v-if="index">
-      关卡 {{ index.courses }} 个，章节 {{ index.lessons }} 个，题目 {{ index.questions }} 道，编程挑战 {{ index.challenges }} 个；上次建索引：{{ formatTime(index.indexedAt) }}
+      关卡 {{ index.courses }} 个，章节 {{ index.lessons }} 个，题目 {{ index.questions }} 道，编程练习 {{ index.exercises }} 道，编程挑战 {{ index.challenges }} 个；上次建索引：{{ formatTime(index.indexedAt) }}
     </p>
     <p v-if="index?.lastError" class="error-text small">
       {{ formatTime(index.lastError.at) }} 自动重建失败，网站仍在使用上一次的索引：{{ index.lastError.message }}

@@ -225,7 +225,7 @@ select.input { padding: 0 8px; }
 .article table { border-collapse: collapse; margin: 14px 0; width: 100%; display: block; overflow-x: auto; font-size: 14px; }
 .article th, .article td { border: 1px solid #e6e8ef; padding: 7px 12px; text-align: left; }
 .article th { background: #f6f8fb; }
-.article img { max-width: 100%; }
+.article img { max-width: 100%; height: auto; display: block; margin: 16px auto; }
 .code-block { background: #f8f9fb; border: 1px solid #edf0f5; border-radius: 4px; padding: 12px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 12px 0; }
 .example { border: 1px solid #d7e6fb; background: #f7fbff; border-radius: 6px; padding: 10px 14px 14px; margin: 16px 0; }
 .example-head { font-weight: 600; color: var(--primary); font-size: 14px; }
@@ -276,6 +276,21 @@ html:has(.quiz-bar) { scroll-padding-bottom: 88px; }
 .result-head { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
 .rules { margin: 10px 0 18px; padding-left: 20px; color: var(--text-2); }
 .rules li { margin-bottom: 4px; }
+
+/* 编程练习 */
+.exercise { border: 1px solid #e6e8ef; border-radius: 6px; margin-top: 10px; overflow: hidden; }
+.exercise-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 0; background: #fff; font: inherit; color: var(--text); text-align: left; cursor: pointer; flex-wrap: wrap; }
+.exercise-head:hover, .exercise-head[aria-expanded='true'] { background: #f7fbff; }
+.exercise-head .q-no { font-weight: 700; color: var(--primary); }
+.exercise-toggle { margin-left: auto; color: var(--primary); font-size: 14px; }
+.exercise-body { border-top: 1px solid #e6e8ef; }
+.exercise-desc { padding: 12px 16px; }
+.exercise-desc > :first-child { margin-top: 0; }
+.exercise-body .editor-host { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.exercise-body .editor-host .cm-editor { height: auto; min-height: 140px; max-height: 440px; }
+.exercise-body .editor-host .cm-scroller { overflow: auto; }
+.exercise-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; }
+.exercise-console { max-height: 320px; }
 
 /* dialog */
 .dialog-mask { position: fixed; inset: 0; background: rgba(18, 18, 18, .55); display: grid; place-items: center; z-index: 100; padding: 16px; }

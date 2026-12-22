@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { badRequest, notFound } from '../http.js';
 import { getCourse, getExample, getLesson, listPath, searchLessons } from '../content/repository.js';
-import { checkPractice, getChallenge, practiceForLesson } from '../game.js';
+import { checkPractice, exercisesForLesson, getChallenge, practiceForLesson } from '../game.js';
 
 export function contentRouter(db) {
   const router = Router();
@@ -20,6 +20,7 @@ export function contentRouter(db) {
     const lesson = getLesson(db, req.params.course, req.params.lesson);
     if (!lesson) throw notFound('找不到这个章节');
     lesson.practice = practiceForLesson(db, req.params.course, req.params.lesson, req.user?.id);
+    lesson.exercises = exercisesForLesson(db, req.params.course, req.params.lesson, req.user?.id);
     res.json({ lesson });
   });
 

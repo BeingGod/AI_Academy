@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireUser } from '../auth/middleware.js';
 import { badRequest } from '../http.js';
-import { passChallenge, startQuiz, submitQuiz, userGameState } from '../game.js';
+import { passChallenge, passExercise, startQuiz, submitQuiz, userGameState } from '../game.js';
 
 export function gameRouter(db, config) {
   const router = Router();
@@ -23,6 +23,10 @@ export function gameRouter(db, config) {
 
   router.post('/courses/:course/challenge/pass', requireUser, (req, res) => {
     res.json(passChallenge(db, req.user, req.params.course, req.body, config));
+  });
+
+  router.post('/courses/:course/exercises/:id/pass', requireUser, (req, res) => {
+    res.json(passExercise(db, req.user, req.params.course, req.params.id, req.body, config));
   });
 
   return router;

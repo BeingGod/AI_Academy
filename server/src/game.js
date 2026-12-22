@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { transaction } from './db.js';
 import { badRequest, conflict, forbidden, HttpError, notFound } from './http.js';
 
-export const XP = { lesson: 10, practice: 5, level: 100 };
+export const XP = { lesson: 10, practice: 5, exercise: 10, level: 100 };
 export const RANKS = [
   { lv: 1, xp: 0 },
   { lv: 2, xp: 100 },
@@ -77,6 +77,16 @@ export function userGameState(db, userId, config) {
       .all(userId)
       .map((row) => [row.course_slug, row.n]),
   );
+  const exercisesDone = new Map(
+    db
+      .prepare(
+        `SELECT p.course_slug, COUNT(*) AS n FROM exercise_passes p
+         JOIN exercises e ON e.course_slug = p.course_slug AND e.eid = p.eid
+         WHERE p.user_id = ? GROUP BY p.course_slug`,
+      )
+      .all(userId)
+      .map((row) => [row.course_slug, row.n]),
+  );
 
   let skipUpTo = 0;
   let skipAt = null;
@@ -118,11 +128,13 @@ export function userGameState(db, userId, config) {
       lessonsDone: lessonsDone.get(level.slug) ?? 0,
       lessonCount: level.lesson_count,
       practiceSolved: practiceDone.get(level.slug) ?? 0,
+      exercisesPassed: exercisesDone.get(level.slug) ?? 0,
     };
   });
 
   const xp = result.reduce(
-    (sum, item) => sum + item.lessonsDone * XP.lesson + item.practiceSolved * XP.practice + (item.passed ? XP.level : 0),
+    (sum, item) =>
+      sum + item.lessonsDone * XP.lesson + item.practiceSolved * XP.practice + item.exercisesPassed * XP.exercise + (item.passed ? XP.level : 0),
     0,
   );
   const badges = result
@@ -293,12 +305,17 @@ export function getChallenge(db, slug, userId) {
   };
 }
 
-export function passChallenge(db, user, slug, body, config) {
-  findLevel(db, slug);
-  if (!db.prepare('SELECT 1 FROM challenges WHERE course_slug = ?').get(slug)) throw notFound('本关没有编程挑战');
+function submittedCode(body) {
   const code = body?.code;
   if (typeof code !== 'string' || !code.trim()) throw badRequest('请提交通过测试的代码');
   if (code.length > MAX_CODE_LENGTH) throw badRequest(`代码不能超过 ${MAX_CODE_LENGTH} 个字符`);
+  return code;
+}
+
+export function passChallenge(db, user, slug, body, config) {
+  findLevel(db, slug);
+  if (!db.prepare('SELECT 1 FROM challenges WHERE course_slug = ?').get(slug)) throw notFound('本关没有编程挑战');
+  const code = submittedCode(body);
   const before = userGameState(db, user.id, config);
   if (!before.levels.find((item) => item.slug === slug).unlocked) throw forbidden('请先通过上一关再来挑战本关', 'LEVEL_LOCKED');
   const now = Date.now();
@@ -339,6 +356,37 @@ export function checkPractice(db, user, body) {
     xpGained = changes ? XP.practice : 0;
   }
   return { correct, answer, explanationHtml: row.explanation_html, xpGained };
+}
+
+export function exercisesForLesson(db, course, lesson, userId) {
+  const rows = db.prepare('SELECT * FROM exercises WHERE course_slug = ? AND lesson_slug = ? ORDER BY position').all(course, lesson);
+  const passes = userId
+    ? new Map(db.prepare('SELECT eid, code FROM exercise_passes WHERE user_id = ? AND course_slug = ?').all(userId, course).map((row) => [row.eid, row.code]))
+    : new Map();
+  return rows.map((row) => ({
+    id: row.eid,
+    title: row.title,
+    difficulty: row.difficulty,
+    html: row.html,
+    starter: row.starter,
+    test: row.test,
+    timeoutMs: row.timeout_ms,
+    passed: passes.has(row.eid),
+    code: passes.get(row.eid) ?? null,
+  }));
+}
+
+export function passExercise(db, user, slug, eid, body, config) {
+  if (!db.prepare('SELECT 1 FROM exercises WHERE course_slug = ? AND eid = ?').get(slug, eid)) throw notFound('编程练习不存在');
+  const code = submittedCode(body);
+  const before = userGameState(db, user.id, config);
+  const now = Date.now();
+  db.prepare(
+    `INSERT INTO exercise_passes (user_id, course_slug, eid, code, passed_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT (user_id, course_slug, eid) DO UPDATE SET code = excluded.code, updated_at = excluded.updated_at`,
+  ).run(user.id, slug, eid, code, now, now);
+  const after = userGameState(db, user.id, config);
+  return { passed: true, xpGained: after.rank.xp - before.rank.xp, state: after };
 }
 
 export function levelStats(db) {

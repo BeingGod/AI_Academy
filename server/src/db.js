@@ -180,6 +180,34 @@ const MIGRATIONS = [
   );
   DROP TABLE sessions;
   `,
+  `
+  CREATE TABLE exercises (
+    id INTEGER PRIMARY KEY,
+    course_slug TEXT NOT NULL REFERENCES courses(slug) ON DELETE CASCADE,
+    eid TEXT NOT NULL,
+    lesson_slug TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    difficulty TEXT NOT NULL CHECK (difficulty IN ('easy', 'medium', 'hard')),
+    title TEXT NOT NULL,
+    html TEXT NOT NULL,
+    starter TEXT NOT NULL,
+    test TEXT NOT NULL,
+    solution TEXT NOT NULL,
+    timeout_ms INTEGER NOT NULL,
+    UNIQUE (course_slug, eid)
+  );
+  CREATE INDEX exercises_lesson ON exercises(course_slug, lesson_slug);
+
+  CREATE TABLE exercise_passes (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    course_slug TEXT NOT NULL,
+    eid TEXT NOT NULL,
+    code TEXT NOT NULL,
+    passed_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, course_slug, eid)
+  );
+  `,
 ];
 
 export function openDatabase(file) {

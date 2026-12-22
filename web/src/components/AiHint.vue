@@ -10,6 +10,7 @@ const props = defineProps({
   course: { type: String, required: true },
   lesson: { type: String, default: '' },
   n: { type: Number, default: 0 },
+  exercise: { type: String, default: '' },
   code: { type: String, default: '' },
   output: { type: String, default: '' },
 });
@@ -37,7 +38,7 @@ async function ask(text = '') {
   try {
     await streamAi(
       '/ai/hint',
-      { kind: props.kind, course: props.course, lesson: props.lesson || undefined, n: props.n || undefined, code: props.code, output: props.output, question: text },
+      { kind: props.kind, course: props.course, lesson: props.lesson || undefined, n: props.n || undefined, exercise: props.exercise || undefined, code: props.code, output: props.output, question: text },
       {
         signal,
         onEvent(event) {
@@ -112,7 +113,7 @@ onBeforeUnmount(() => {
           <AiAnswer v-if="answer" :text="answer" :streaming="status === 'streaming'" />
           <p v-if="error" class="error-text small">{{ error }}</p>
           <p v-if="status === 'done' || status === 'error'" class="muted small ai-note">
-            提示是根据你现在的代码和运行结果给的{{ kind === 'challenge' ? '，不会直接告诉你完整答案' : '' }}。AI 也会出错，记得自己动手验证一下。
+            提示是根据你现在的代码和运行结果给的{{ kind !== 'example' ? '，不会直接告诉你完整答案' : '' }}。AI 也会出错，记得自己动手验证一下。
           </p>
         </template>
       </div>

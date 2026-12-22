@@ -8,6 +8,8 @@ const QID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const RUNNERS = new Set(['html', 'python']);
 export const RESERVED_LESSON_SLUGS = new Set(['quiz', 'challenge', 'skip-test']);
 const DEFAULT_CHALLENGE_TIMEOUT_S = 20;
+const DEFAULT_EXERCISE_TIMEOUT_S = 10;
+export const DIFFICULTIES = ['easy', 'medium', 'hard'];
 
 function sha256(value) {
   return crypto.createHash('sha256').update(value).digest('hex');
@@ -90,9 +92,7 @@ function buildQuestions(rawQuestions, slug, lessonSlugs) {
   });
 }
 
-function buildChallenge(raw, slug) {
-  if (!raw) return null;
-  const label = raw.label ?? `关卡 ${slug} 的编程挑战`;
+function buildCodeTask(raw, label, defaultTimeout) {
   const rendered = renderChallenge(typeof raw.body === 'string' ? raw.body : '');
   const parts = {};
   for (const part of ['starter', 'test', 'solution']) {
@@ -104,8 +104,28 @@ function buildChallenge(raw, slug) {
     title: requireString(raw.title, `${label} 的 title`),
     html: rendered.html,
     ...parts,
-    timeoutMs: positiveInt(raw.timeout, DEFAULT_CHALLENGE_TIMEOUT_S, `${label} 的 timeout`) * 1000,
+    timeoutMs: positiveInt(raw.timeout, defaultTimeout, `${label} 的 timeout`) * 1000,
   };
+}
+
+function buildChallenge(raw, slug) {
+  if (!raw) return null;
+  return buildCodeTask(raw, raw.label ?? `关卡 ${slug} 的编程挑战`, DEFAULT_CHALLENGE_TIMEOUT_S);
+}
+
+function buildExercises(rawExercises, slug, lessonSlugs) {
+  const seen = new Set();
+  return rawExercises.map((raw, position) => {
+    const label = raw.label ?? `关卡 ${slug} 第 ${position + 1} 道编程练习`;
+    const eid = requireString(raw.id, `${label} 的 id`);
+    if (!QID_RE.test(eid)) throw new Error(`${label} 的 id 不合法：${eid}`);
+    if (seen.has(eid)) throw new Error(`关卡 ${slug} 中编程练习 id 重复：${eid}`);
+    seen.add(eid);
+    if (!lessonSlugs.has(raw.lesson)) throw new Error(`${label} 的 lesson 不存在：${raw.lesson}`);
+    const difficulty = raw.difficulty ?? 'easy';
+    if (!DIFFICULTIES.includes(difficulty)) throw new Error(`${label} 的 difficulty 只能是 ${DIFFICULTIES.join('、')}`);
+    return { eid, lessonSlug: raw.lesson, position, difficulty, ...buildCodeTask(raw, label, DEFAULT_EXERCISE_TIMEOUT_S) };
+  });
 }
 
 export function buildCourses(raw) {
@@ -128,7 +148,9 @@ export function buildCourses(raw) {
       }
 
       const lessons = comingSoon ? [] : buildLessons(level.lessons ?? [], slug);
-      const questions = comingSoon ? [] : buildQuestions(level.questions ?? [], slug, new Set(lessons.map((lesson) => lesson.slug)));
+      const lessonSlugs = new Set(lessons.map((lesson) => lesson.slug));
+      const questions = comingSoon ? [] : buildQuestions(level.questions ?? [], slug, lessonSlugs);
+      const exercises = comingSoon ? [] : buildExercises(level.exercises ?? [], slug, lessonSlugs);
       const challenge = comingSoon ? null : buildChallenge(level.challenge, slug);
       const quizSize = positiveInt(level.quiz?.size, 10, `关卡 ${slug} 的 quiz.size`);
       const quizPass = positiveInt(level.quiz?.pass, 8, `关卡 ${slug} 的 quiz.pass`);
@@ -156,6 +178,7 @@ export function buildCourses(raw) {
         position: courses.length,
         lessons,
         questions,
+        exercises,
         challenge,
       });
     }
@@ -174,10 +197,12 @@ export async function reindex(db, config) {
   const indexedAt = Date.now();
   let lessonCount = 0;
   let questionCount = 0;
+  let exerciseCount = 0;
   let challengeCount = 0;
 
   transaction(db, () => {
     db.exec('DELETE FROM questions');
+    db.exec('DELETE FROM exercises');
     db.exec('DELETE FROM challenges');
     db.exec('DELETE FROM lessons');
     db.exec('DELETE FROM courses');
@@ -193,6 +218,10 @@ export async function reindex(db, config) {
     const insertQuestion = db.prepare(
       `INSERT INTO questions (course_slug, qid, lesson_slug, position, type, question_html, options, answer, explanation_html)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    );
+    const insertExercise = db.prepare(
+      `INSERT INTO exercises (course_slug, eid, lesson_slug, position, difficulty, title, html, starter, test, solution, timeout_ms)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     const insertChallenge = db.prepare(
       `INSERT INTO challenges (course_slug, title, html, starter, test, solution, timeout_ms)
@@ -245,6 +274,11 @@ export async function reindex(db, config) {
         );
         questionCount += 1;
       }
+      for (const exercise of course.exercises) {
+        const { eid, lessonSlug, position, difficulty, title, html, starter, test, solution, timeoutMs } = exercise;
+        insertExercise.run(course.slug, eid, lessonSlug, position, difficulty, title, html, starter, test, solution, timeoutMs);
+        exerciseCount += 1;
+      }
       if (course.challenge) {
         const { title, html, starter, test, solution, timeoutMs } = course.challenge;
         insertChallenge.run(course.slug, title, html, starter, test, solution, timeoutMs);
@@ -259,6 +293,7 @@ export async function reindex(db, config) {
     courses: courses.length,
     lessons: lessonCount,
     questions: questionCount,
+    exercises: exerciseCount,
     challenges: challengeCount,
     indexedAt,
     durationMs: Math.round(performance.now() - startedAt),

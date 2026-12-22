@@ -1,7 +1,7 @@
 // 教程内容来源：把 Directus 或本地目录中的内容读成统一的原始结构，交给 indexer.buildCourses 校验与渲染。
 // 原始结构：{ stages: [{ name, summary, levels: [{ slug, title, icon, color, summary, badge, runner, comingSoon, outline,
 //   quiz: { size, pass }, lessons: [{ slug, title, body, source }], questions: [{ id, lesson, type, question, options, answer,
-//   explanation, label }], challenge: { title, timeout, body, starter, test, solution, label } | null }] }] }
+//   explanation, label }], exercises: [{ id, lesson, title, difficulty, timeout, body, starter, test, solution, label }], challenge: { title, timeout, body, starter, test, solution, label } | null }] }] }
 import fs from 'node:fs';
 import path from 'node:path';
 import { readItems } from '@directus/sdk';
@@ -9,6 +9,7 @@ import matter from 'gray-matter';
 import { createCmsClient } from '../cms/client.js';
 
 const LESSON_FILE_RE = /^(\d+)-([a-z0-9][a-z0-9-]*)\.md$/;
+const EXERCISE_FILE_RE = /^([a-z0-9][a-z0-9-]*)\.md$/;
 
 const bySort = (a, b) => (a.sort ?? Number.MAX_SAFE_INTEGER) - (b.sort ?? Number.MAX_SAFE_INTEGER) || a.id - b.id;
 
@@ -31,13 +32,26 @@ function readDirLevel(dir, level) {
     questions = data.questions.map((item, i) => ({ ...item, label: `${slug}/quiz.json 第 ${i + 1} 题` }));
   }
 
+  const exerciseDir = path.join(dir, 'exercises');
+  const exercises = !fs.existsSync(exerciseDir)
+    ? []
+    : fs
+        .readdirSync(exerciseDir)
+        .filter((file) => EXERCISE_FILE_RE.test(file))
+        .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+        .map((file) => {
+          const { data, content } = matter(fs.readFileSync(path.join(exerciseDir, file), 'utf8'));
+          const { title, lesson, difficulty, timeout } = data;
+          return { id: file.match(EXERCISE_FILE_RE)[1], lesson, title, difficulty, timeout, body: content, label: `${slug}/exercises/${file}` };
+        });
+
   const challengeFile = path.join(dir, 'challenge.md');
   let challenge = null;
   if (fs.existsSync(challengeFile)) {
     const { data, content } = matter(fs.readFileSync(challengeFile, 'utf8'));
     challenge = { title: data.title, timeout: data.timeout, body: content, label: `${slug}/challenge.md` };
   }
-  return { lessons, questions, challenge };
+  return { lessons, questions, exercises, challenge };
 }
 
 export function readContentDir(contentDir) {
@@ -48,7 +62,7 @@ export function readContentDir(contentDir) {
       summary: stage.summary,
       levels: (stage.levels ?? []).map((level) => {
         const dir = path.join(contentDir, String(level.slug));
-        const parts = level.comingSoon === true || !fs.existsSync(dir) ? { lessons: [], questions: [], challenge: null } : readDirLevel(dir, level);
+        const parts = level.comingSoon === true || !fs.existsSync(dir) ? { lessons: [], questions: [], exercises: [], challenge: null } : readDirLevel(dir, level);
         return { ...level, ...parts };
       }),
     })),
@@ -61,14 +75,16 @@ async function readAll(client, collection, fields) {
 
 export async function readCms({ url, token }) {
   const client = createCmsClient(url, token);
-  const [stages, courses, lessons, questions] = await Promise.all([
+  const [stages, courses, lessons, questions, exercises] = await Promise.all([
     readAll(client, 'stages', ['id', 'sort', 'name', 'summary']),
     readAll(client, 'courses', ['*']),
     readAll(client, 'lessons', ['id', 'sort', 'status', 'course', 'slug', 'title', 'body']),
     readAll(client, 'questions', ['id', 'sort', 'course', 'lesson', 'qid', 'type', 'question', 'options', 'explanation']),
+    readAll(client, 'exercises', ['id', 'sort', 'lesson', 'eid', 'title', 'difficulty', 'timeout', 'body', 'starter', 'test', 'solution']),
   ]);
   const published = lessons.filter((lesson) => lesson.status !== 'draft');
   const lessonSlug = new Map(published.map((lesson) => [lesson.id, lesson.slug]));
+  const lessonCourse = new Map(published.map((lesson) => [lesson.id, lesson.course]));
   const draftLessons = new Set(lessons.filter((lesson) => lesson.status === 'draft').map((lesson) => lesson.id));
 
   return {
@@ -110,6 +126,21 @@ export async function readCms({ url, token }) {
                 label: `关卡 ${course.slug} 的题目 ${question.qid ?? `#${question.id}`}`,
               };
             }),
+          exercises: exercises
+            .filter((exercise) => lessonCourse.get(exercise.lesson) === course.id)
+            .sort(bySort)
+            .map((exercise) => ({
+              id: exercise.eid,
+              lesson: lessonSlug.get(exercise.lesson),
+              title: exercise.title,
+              difficulty: exercise.difficulty ?? undefined,
+              timeout: exercise.timeout ?? undefined,
+              body: exercise.body ?? '',
+              starter: exercise.starter ?? undefined,
+              test: exercise.test ?? undefined,
+              solution: exercise.solution ?? undefined,
+              label: `关卡 ${course.slug} 的编程练习 ${exercise.eid ?? `#${exercise.id}`}`,
+            })),
           challenge: course.challenge_title?.trim()
             ? {
                 title: course.challenge_title,

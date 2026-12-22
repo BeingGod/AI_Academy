@@ -45,6 +45,7 @@ describe('闯关：学习路线与章末练习', () => {
     ]);
     assert.equal(levels[0].firstLesson, 'intro');
     assert.equal(levels[1].hasChallenge, true);
+    assert.deepEqual(levels.map((l) => l.exerciseCount), [0, 1, 0]);
     assert.deepEqual(levels[2].outline, ['什么是大模型', '什么是 Agent']);
     assert.equal(levels[2].lessonCount, 0);
   });
@@ -228,5 +229,51 @@ describe('闯关：测验、编程挑战、跳级', () => {
     assert.equal(web.quizPassedUsers, 1);
     assert.equal(res.body.levels.find((l) => l.slug === 'py').challengePassedUsers, 1);
     assert.ok(Array.isArray(res.body.hardestQuestions));
+  });
+});
+
+describe('编程练习', () => {
+  let ctx;
+  let client;
+  before(async () => {
+    ctx = await startServer();
+    await addUser(ctx.db, { username: 'fay', password: 'fay-pass-123' });
+    client = await loginAs(ctx, 'fay', 'fay-pass-123');
+  });
+  after(() => ctx.close());
+
+  test('章节附带编程练习，不下发参考答案；关卡信息含数量', async () => {
+    const anon = ctx.client();
+    const { exercises } = (await anon.get('/api/courses/py/lessons/hello')).body.lesson;
+    assert.equal(exercises.length, 1);
+    const [exercise] = exercises;
+    assert.deepEqual(Object.keys(exercise).sort(), ['code', 'difficulty', 'html', 'id', 'passed', 'starter', 'test', 'timeoutMs', 'title']);
+    assert.equal(exercise.id, 'hello-1');
+    assert.equal(exercise.difficulty, 'medium');
+    assert.equal(exercise.timeoutMs, 10_000);
+    assert.equal(exercise.passed, false);
+    assert.doesNotMatch(JSON.stringify(exercise), /return x \* 2/);
+    assert.equal((await anon.get('/api/courses/py')).body.course.exerciseCount, 1);
+    assert.deepEqual((await anon.get('/api/courses/web/lessons/intro')).body.lesson.exercises, []);
+  });
+
+  test('提交通过记录：首次加经验，再次提交只更新代码；下次打开带回自己的代码', async () => {
+    const url = '/api/courses/py/exercises/hello-1/pass';
+    const first = await client.post(url, { code: 'v1' });
+    assert.equal(first.status, 200);
+    assert.equal(first.body.xpGained, 10);
+    assert.equal(first.body.state.levels.find((level) => level.slug === 'py').exercisesPassed, 1);
+    const second = await client.post(url, { code: 'v2' });
+    assert.equal(second.body.xpGained, 0);
+    const [exercise] = (await client.get('/api/courses/py/lessons/hello')).body.lesson.exercises;
+    assert.equal(exercise.passed, true);
+    assert.equal(exercise.code, 'v2');
+  });
+
+  test('未登录、代码为空、练习不存在分别返回 401、400、404', async () => {
+    const url = '/api/courses/py/exercises/hello-1/pass';
+    assert.equal((await ctx.client().post(url, { code: 'x' })).status, 401);
+    assert.equal((await client.post(url, { code: ' ' })).status, 400);
+    assert.equal((await client.post('/api/courses/py/exercises/nope/pass', { code: 'x' })).status, 404);
   });
 });

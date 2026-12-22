@@ -29,6 +29,7 @@ export function listPath(db) {
       `SELECT ${COURSE_COLUMNS},
               (SELECT slug FROM lessons l WHERE l.course_slug = c.slug ORDER BY position LIMIT 1) AS first_lesson,
               (SELECT COUNT(*) FROM lessons l WHERE l.course_slug = c.slug) AS lesson_count,
+              (SELECT COUNT(*) FROM exercises e WHERE e.course_slug = c.slug) AS exercise_count,
               EXISTS (SELECT 1 FROM challenges ch WHERE ch.course_slug = c.slug) AS has_challenge
        FROM courses c ORDER BY c.level`,
     )
@@ -44,6 +45,7 @@ export function listPath(db) {
       ...courseInfo(row),
       firstLesson: row.first_lesson,
       lessonCount: row.lesson_count,
+      exerciseCount: row.exercise_count,
       hasChallenge: Boolean(row.has_challenge),
     });
   }
@@ -60,9 +62,10 @@ export function getCourse(db, slug) {
   const counts = db
     .prepare(
       `SELECT (SELECT COUNT(*) FROM questions WHERE course_slug = ? AND lesson_slug IS NULL) AS pool,
-              (SELECT COUNT(*) FROM questions WHERE course_slug = ? AND lesson_slug IS NOT NULL) AS practice`,
+              (SELECT COUNT(*) FROM questions WHERE course_slug = ? AND lesson_slug IS NOT NULL) AS practice,
+              (SELECT COUNT(*) FROM exercises WHERE course_slug = ?) AS exercises`,
     )
-    .get(slug, slug);
+    .get(slug, slug, slug);
   const challenge = db.prepare('SELECT title FROM challenges WHERE course_slug = ?').get(slug);
   const neighbours = db.prepare('SELECT slug, title, level, status FROM courses WHERE level IN (?, ?) ORDER BY level').all(row.level - 1, row.level + 1);
   const pick = (level) => {
@@ -74,6 +77,7 @@ export function getCourse(db, slug) {
     lessons,
     quiz: { size: row.quiz_size, pass: row.quiz_pass, poolSize: counts.pool },
     practiceCount: counts.practice,
+    exerciseCount: counts.exercises,
     challenge: challenge ? { title: challenge.title } : null,
     prevLevel: pick(row.level - 1),
     nextLevel: pick(row.level + 1),
@@ -199,7 +203,8 @@ export function indexStatus(db, source = 'dir') {
   const counts = db
     .prepare(
       `SELECT (SELECT COUNT(*) FROM courses) AS courses, (SELECT COUNT(*) FROM lessons) AS lessons,
-              (SELECT COUNT(*) FROM questions) AS questions, (SELECT COUNT(*) FROM challenges) AS challenges`,
+              (SELECT COUNT(*) FROM questions) AS questions,
+              (SELECT COUNT(*) FROM exercises) AS exercises, (SELECT COUNT(*) FROM challenges) AS challenges`,
     )
     .get();
   const indexedAt = getMeta(db, 'indexed_at');

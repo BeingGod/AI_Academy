@@ -54,13 +54,21 @@ function sampleData() {
       { id: 3, course: 10, sort: 3, qid: 'q3', lesson: 101, type: 'single', question: '第一章练习', options: [{ text: '对', correct: true }, { text: '错' }], explanation: '对。' },
       { id: 4, course: 10, sort: 4, qid: 'q4', lesson: 102, type: 'single', question: '草稿章节的练习', options: [{ text: '对', correct: true }, { text: '错' }], explanation: '对。' },
     ],
+    exercises: [
+      { id: 1, lesson: 100, sort: 1, eid: 'loops-1', title: '数数', difficulty: 'hard', timeout: 3, body: '给 `n` 赋值。', starter: 'n = 0\n', test: 'assert n == 3', solution: 'n = 3' },
+      { id: 2, lesson: 102, sort: 2, eid: 'draft-1', title: '草稿章节的编程练习', body: '略', starter: 'pass', test: 'assert False', solution: 'pass' },
+    ],
   };
 }
 
 async function startFakeCms() {
-  const state = { data: sampleData() };
+  const state = { data: sampleData(), limited: 0 };
   const app = express();
   app.get('/items/:collection', (req, res) => {
+    if (state.limited > 0) {
+      state.limited -= 1;
+      return res.status(429).set('retry-after', '1').json({ errors: [{ message: 'Too many requests' }] });
+    }
     if (req.get('authorization') !== `Bearer ${TOKEN}`) return res.status(401).json({ errors: [{ message: '令牌无效' }] });
     res.json({ data: structuredClone(state.data[req.params.collection] ?? []) });
   });
@@ -91,10 +99,18 @@ describe('内容管理系统来源', () => {
     assert.equal(py.lessons[1].examples.length, 1);
     assert.equal(py.lessons[0].sourcePath, 'cms:lessons/101');
     assert.deepEqual(py.questions.map((q) => [q.qid, q.lessonSlug, q.answer]), [['q1', null, [1]], ['q2', null, [0, 2]], ['q3', 'hello', [0]]]);
+    assert.deepEqual(py.exercises.map(({ eid, lessonSlug, difficulty, timeoutMs, starter }) => [eid, lessonSlug, difficulty, timeoutMs, starter]), [['loops-1', 'loops', 'hard', 3000, 'n = 0']]);
     assert.equal(py.challenge.title, '求和');
     assert.equal(py.challenge.starter, 'def add(a, b):\n    pass');
     assert.equal(py.challenge.timeoutMs, 5000);
     assert.match(py.challenge.html, /<code>add\(a, b\)<\/code>/);
+  });
+
+  test('被限流时等待后重试', async () => {
+    fake.state.limited = 2;
+    const courses = buildCourses(await readCms({ url: fake.url, token: TOKEN }));
+    assert.equal(fake.state.limited, 0);
+    assert.equal(courses.length, 2);
   });
 
   test('单选题勾选了多个正确选项时报错', async () => {

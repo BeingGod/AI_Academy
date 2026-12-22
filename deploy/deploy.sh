@@ -4,6 +4,7 @@
 #   deploy/deploy.sh refresh  同上，并重新拉取基础镜像
 #   deploy/deploy.sh images   只准备基础镜像
 #   deploy/deploy.sh status   查看容器状态
+#   deploy/deploy.sh cms-import / cms-update   批量导入 / 增量更新教程内容（用法见 server/scripts/ 下同名脚本）
 # Docker Hub 在国内不可直连，基础镜像经 DOCKER_MIRROR（默认 dockerproxy.net）拉取后打成官方标签。
 # 首次部署时自动生成随机密钥：.env（CMS_TOKEN、CMS_WEBHOOK_SECRET）、.env.cms（Directus 的 KEY、SECRET、管理员账号与令牌），权限 600。
 set -euo pipefail
@@ -98,5 +99,6 @@ case "${1:-deploy}" in
   images) ensure_images --refresh ;;
   status) docker compose ps ;;
   cms-import) shift; run_cms_script cms-import.js "$@" ;;
-  *) echo "用法：$0 [deploy|refresh|images|status|cms-import]" >&2; exit 2 ;;
+  cms-update) shift; run_cms_script cms-update.js "$@" ;;
+  *) echo "用法：$0 [deploy|refresh|images|status|cms-import|cms-update]" >&2; exit 2 ;;
 esac

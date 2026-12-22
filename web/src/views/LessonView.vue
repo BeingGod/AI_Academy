@@ -8,6 +8,7 @@ import { setTitle } from '../format.js';
 import { isBookmarked, isCompleted, session, setBookmarked, setCompleted } from '../session.js';
 import StatusBlock from '../components/StatusBlock.vue';
 import PracticeBlock from '../components/PracticeBlock.vue';
+import ExerciseBlock from '../components/ExerciseBlock.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -124,6 +125,7 @@ async function toggle(kind) {
         </div>
       </article>
       <PracticeBlock :course="course.slug" :questions="lesson.practice ?? []" />
+      <ExerciseBlock :course="course.slug" :exercises="lesson.exercises ?? []" />
       <nav class="pager">
         <router-link v-if="lesson.prev" :to="`/${course.slug}/${lesson.prev.slug}`" class="prev">
           <small>« 上一节</small>{{ lesson.prev.title }}

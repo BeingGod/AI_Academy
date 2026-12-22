@@ -41,7 +41,7 @@ export function createContentSync({ db, config, logger = console, debounceMs = 3
 
   function report(result, reason) {
     logger.log(
-      `教程索引完成（${reason}）：${result.courses} 个关卡，${result.lessons} 个章节，${result.questions} 道题，${result.challenges} 个编程挑战，用时 ${result.durationMs} ms`,
+      `教程索引完成（${reason}）：${result.courses} 个关卡，${result.lessons} 个章节，${result.questions} 道题，${result.exercises} 道编程练习，${result.challenges} 个编程挑战，用时 ${result.durationMs} ms`,
     );
   }
 

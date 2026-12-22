@@ -85,6 +85,17 @@ describe('AI 助教接口', () => {
     assert.deepEqual({ ...row }, { kind: 'hint', status: 'ok', prompt_tokens: 12, completion_tokens: 6 });
   });
 
+  test('编程练习提示：带上题目，不含参考答案；不存在的练习返回 404', async () => {
+    const admin = await loginAs(ctx, 'boss', 'boss-pass-12');
+    const res = await streamPost(ctx, admin, '/api/ai/hint', { kind: 'exercise', course: 'py', exercise: 'hello-1', code: 'def double(x):\n    return x' });
+    assert.equal(res.status, 200);
+    const prompt = llm.calls.at(-1).map((m) => m.content).join('\n');
+    assert.match(prompt, /【编程练习】翻倍/);
+    assert.match(prompt, /绝不能给出完整的答案代码/);
+    assert.doesNotMatch(prompt, /return x \* 2/);
+    assert.equal((await admin.post('/api/ai/hint', { kind: 'exercise', course: 'py', exercise: 'nope' })).status, 404);
+  });
+
   test('实例提示：带上教程原始代码；不存在的实例返回 404', async () => {
     const res = await streamPost(ctx, user, '/api/ai/hint', { kind: 'example', course: 'py', lesson: 'hello', n: 1, code: 'print(hi)', output: "NameError: name 'hi' is not defined" });
     assert.equal(res.status, 200);

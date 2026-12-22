@@ -111,7 +111,7 @@ onMounted(load);
             <td><router-link :to="`/${level.slug}`">第 {{ level.level }} 关 {{ level.title }}</router-link></td>
             <td><span v-if="statusText(level).text" :class="statusText(level).cls">{{ statusText(level).text }}</span></td>
             <td>{{ levelState(level.slug)?.lessonsDone ?? 0 }} / {{ level.lessonCount }}</td>
-            <td>答对 {{ levelState(level.slug)?.practiceSolved ?? 0 }} 题</td>
+            <td>选择题 {{ levelState(level.slug)?.practiceSolved ?? 0 }} 道<template v-if="level.exerciseCount">，编程题 {{ levelState(level.slug)?.exercisesPassed ?? 0 }} / {{ level.exerciseCount }} 道</template></td>
             <td>
               <span v-if="levelState(level.slug)?.quizPassed" class="success-text">✓ 通过</span>
               <span v-else-if="levelState(level.slug)?.quizBest !== null && levelState(level.slug)?.quizBest !== undefined" class="muted">最好 {{ levelState(level.slug).quizBest }} 分</span>

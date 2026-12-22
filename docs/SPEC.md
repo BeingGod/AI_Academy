@@ -1,7 +1,7 @@
 # 智学 AI · 项目规格（SPEC）
 
-> 状态：v1.2（2026-12-22），已确认。
-> 变更记录：v0.2 Express + EJS 服务端渲染 → v0.3 前后端分离 → v0.4 增加 SQLite 数据库（用户鉴权、教程索引）、学习进度/收藏、管理后台、公网部署 → v0.5 改为 Docker 部署 → v0.6 开放注册（邮箱验证码）→ v0.7 学习内容改为 Python / 数据处理 / 机器学习 / 深度学习 / 大模型 / Agent 的 8 关闯关路线，界面改为知乎风格蓝色主题 → v0.8 上线第 4 关（机器学习的数学）和第 5 关（机器学习）→ v0.9 上线第 6 关（深度学习）→ v1.0 上线第 7 关（大模型）和第 8 关（Agent），8 关全部开放 → v1.1 增加 AI 助教（OpenAI Codex Agent，模型为 DeepSeek；课程问答用 Orama + jieba 检索），代码托管改为 GitHub → v1.2 教程改由内容管理系统 Directus 管理，不再放在代码仓库和镜像中。
+> 状态：v1.3（2026-12-22），已确认。
+> 变更记录：v0.2 Express + EJS 服务端渲染 → v0.3 前后端分离 → v0.4 增加 SQLite 数据库（用户鉴权、教程索引）、学习进度/收藏、管理后台、公网部署 → v0.5 改为 Docker 部署 → v0.6 开放注册（邮箱验证码）→ v0.7 学习内容改为 Python / 数据处理 / 机器学习 / 深度学习 / 大模型 / Agent 的 8 关闯关路线，界面改为知乎风格蓝色主题 → v0.8 上线第 4 关（机器学习的数学）和第 5 关（机器学习）→ v0.9 上线第 6 关（深度学习）→ v1.0 上线第 7 关（大模型）和第 8 关（Agent），8 关全部开放 → v1.1 增加 AI 助教（OpenAI Codex Agent，模型为 DeepSeek；课程问答用 Orama + jieba 检索），代码托管改为 GitHub → v1.2 教程改由内容管理系统 Directus 管理，不再放在代码仓库和镜像中 → v1.3 充实第 1–6 关教程（讲解、常见错误、综合案例、示意图），新增章末编程练习。
 > 参考对象：菜鸟教程（runoob.com）。闯关路线的详细设计见 [LEARNING-PATH.md](LEARNING-PATH.md)。
 
 ## 1. 目标与范围
@@ -20,6 +20,7 @@
 | 代码实例 | 代码块语法高亮；标记为「实例」的代码块带「尝试一下 »」按钮 | 否 |
 | 在线运行 | 左边编辑器、右边运行结果（文字输出 + Matplotlib 图像），可修改后重新运行、重置代码 | 否 |
 | 章末小练习 | 每章 2–3 道选择题，提交后显示对错和解析 | 否（登录后记录经验） |
+| 编程练习 | 第 1–6 关每章若干道，在章节页内写代码、运行、提交，浏览器内用测试代码判题 | 否（登录后记录经验） |
 | 关底测验 | 随机抽题、服务端判分、未通过冷却 | 是 |
 | 编程挑战 | 编辑器写代码，浏览器内运行隐藏测试，通过后提交记录 | 是 |
 | 经验与等级 | 读完章节、答对练习、通关得经验；Lv1–Lv10；徽章墙 | 是 |
@@ -84,13 +85,15 @@
 | `bookmarks` | `user_id`、`course_slug`、`lesson_slug`、`created_at` | 收藏 |
 | `questions` | `course_slug`、`qid`、`lesson_slug`（空 = 闯关题库，非空 = 章末练习）、`position`、`type`（single/multi）、`question_html`、`options`（JSON）、`answer`（JSON）、`explanation_html` | 题目（来自内容管理系统的题目） |
 | `challenges` | `course_slug`、`title`、`html`、`starter`、`test`、`solution`、`timeout_ms` | 编程挑战（来自关卡的编程挑战字段，`solution` 不对外提供） |
+| `exercises` | `course_slug`、`eid`、`lesson_slug`、`position`、`difficulty`（easy/medium/hard）、`title`、`html`、`starter`、`test`、`solution`、`timeout_ms` | 章末编程练习（`solution` 不对外提供） |
 | `quiz_attempts` | `id`、`user_id`、`course_slug`、`kind`（level/skip）、`questions`（JSON）、`started_at`、`expires_at`、`submitted_at`、`score`、`total`、`passed` | 测验记录 |
 | `practice_solved` | `user_id`、`course_slug`、`qid`、`solved_at` | 已答对的章末练习 |
 | `challenge_passes` | `user_id`、`course_slug`、`code`、`passed_at`、`updated_at` | 编程挑战通过记录 |
+| `exercise_passes` | `user_id`、`course_slug`、`eid`、`code`、`passed_at`、`updated_at` | 编程练习通过记录 |
 | `ai_requests` | `id`、`user_id`、`kind`（hint/ask）、`status`（pending/ok/failed/aborted）、`prompt_tokens`、`completion_tokens`、`created_at`、`finished_at` | AI 调用记录，用于每日限额与用量统计（不保存提问内容） |
 | `meta` | `key`、`value` | 迁移版本、最后索引时间等 |
 
-- **建索引**：从内容管理系统读取全部内容（开发时也可读取本地目录，见第 8 节），校验后渲染 Markdown、提取纯文本与实例，在一个事务内整体替换 `courses`/`lessons`/`questions`/`challenges` 并重建 `lessons_fts`；返回教程数、章节数、耗时。失败时回滚，旧索引保持可用。
+- **建索引**：从内容管理系统读取全部内容（开发时也可读取本地目录，见第 8 节），校验后渲染 Markdown、提取纯文本与实例，在一个事务内整体替换 `courses`/`lessons`/`questions`/`exercises`/`challenges` 并重建 `lessons_fts`；返回教程数、章节数、耗时。失败时回滚，旧索引保持可用。
 - **搜索**：关键词 ≥ 3 个字符用 FTS5 短语匹配；1–2 个字符（如「表格」）用 `LIKE` 匹配；标题命中优先；摘要中关键词用 `<mark>` 高亮（服务端先转义 HTML 再插入标记）。
 - 进度、收藏、练习、测验与挑战记录按 slug / 题目 id 关联，重建索引不会丢失用户数据。
 - 解锁状态、经验值和等级不单独存表，每次由上述记录推导，规则调整后自动生效。
@@ -127,13 +130,14 @@
 | `GET /api/health` | 健康检查 | 公开 |
 | `GET /api/path` | 学习地图：阶段、关卡（含状态、章节数、大纲） | 公开 |
 | `GET /api/courses/:course` | 关卡信息 + 章节目录 + 测验规则、练习数、挑战标题、上一关/下一关 | 公开 |
-| `GET /api/courses/:course/lessons/:lesson` | 章节：标题、HTML、上一篇/下一篇、实例列表、章末练习（不含答案） | 公开 |
+| `GET /api/courses/:course/lessons/:lesson` | 章节：标题、HTML、上一篇/下一篇、实例列表、章末练习（不含答案）、编程练习（不含参考答案；登录后附带自己通过的代码） | 公开 |
 | `GET /api/courses/:course/challenge` | 编程挑战：题面、起始代码、测试代码、时限（不含参考答案；登录后附带自己通过的代码） | 公开 |
 | `POST /api/practice/check` | 判断章末练习（`course`、`id`、`answer`），返回对错与解析；登录时首次答对记经验 | 公开 |
 | `GET /api/me/game` | 我的闯关状态：各关解锁/通过情况、冷却时间、经验、等级、徽章 | 登录 |
 | `POST /api/courses/:course/quiz` | 开始测验（`kind`：`level` 关底测验 / `skip` 跳级测验），返回抽到的题目（不含答案） | 登录 |
 | `POST /api/quiz-attempts/:id/submit` | 交卷（`answers`：每题所选选项下标数组），返回得分、逐题解析和新获得的徽章 | 登录 |
 | `POST /api/courses/:course/challenge/pass` | 提交编程挑战通过记录（`code`） | 登录 |
+| `POST /api/courses/:course/exercises/:id/pass` | 提交编程练习通过记录（`code`），首次通过得经验 | 登录 |
 | `GET /api/courses/:course/lessons/:lesson/examples/:n` | 单个实例：语言、代码、所属章节 | 公开 |
 | `GET /api/search?q=` | 搜索（`q` 1–50 字符，否则 400） | 公开 |
 | `GET /api/auth/registration` | 注册是否开放、验证码冷却与有效期 | 公开 |
@@ -148,7 +152,7 @@
 | `GET /api/me/bookmarks` | 我的收藏（含教程与章节标题） | 登录 |
 | `PUT` / `DELETE /api/me/bookmarks/:course/:lesson` | 收藏/取消收藏 | 登录 |
 | `GET /api/ai/status` | AI 功能是否开放；登录时返回今日已用/剩余次数 | 公开 |
-| `POST /api/ai/hint` | AI 提示（`kind`：`challenge`/`example`，`course`、`lesson`、`n`、`code`、`output`、可选 `question`），以 NDJSON 事件返回，回答整段给出 | 登录 |
+| `POST /api/ai/hint` | AI 提示（`kind`：`challenge`/`exercise`/`example`，`course`、`lesson`、`n`、`exercise`、`code`、`output`、可选 `question`），以 NDJSON 事件返回，回答整段给出 | 登录 |
 | `POST /api/ai/ask` | AI 课程问答（`question`、可选 `course`/`lesson`/`history`），以 NDJSON 事件返回，回答整段给出 | 登录 |
 | `GET /api/admin/users` | 用户列表 | 管理员 |
 | `POST /api/admin/users` | 创建用户 | 管理员 |
@@ -199,6 +203,7 @@ Vue Router history 模式；未登录访问需登录的页面跳转登录页并�
 | `stages` 阶段 | 名称、简介 | 学习地图上的阶段，拖动排序 |
 | `courses` 关卡 | 所属阶段、标识（slug）、名称、图标文字、主题色、简介、通关称号、实例运行方式（`python` / `html`）、即将开放、大纲；「关底测验」组：每次抽题数（默认 10）、及格题数（默认 8）；「编程挑战」组：标题、时限（秒，默认 20）、题面、起始代码、测试代码、参考答案 | 同一阶段内拖动排序，关卡序号按阶段顺序依次编号；即将开放的关卡只需大纲；填写挑战标题即启用编程挑战 |
 | `lessons` 章节 | 所属关卡、状态（已发布 / 草稿）、标识（slug）、标题、正文（Markdown） | 在关卡内拖动排序；草稿不发布 |
+| `exercises` 编程练习 | 所属章节、练习编号、标题、难度（简单 / 中等 / 较难）、时限（秒，默认 10）、题面、起始代码、测试代码、参考答案 | 显示在章末练习之后，拖动排序；草稿章节的编程练习一并不发布 |
 | `questions` 题目 | 所属关卡、题目编号、所属章节（可空）、题型（单选 / 多选）、题干、选项（每项文字 + 是否正确答案）、解析 | 选了章节的是该章的章末练习，留空的进入闯关题库；草稿章节的练习一并不发布 |
 
 内容规则（建索引时校验，不通过则保留旧索引并在网站管理后台显示原因）：
@@ -206,7 +211,7 @@ Vue Router history 模式；未登录访问需登录的页面跳转登录页并�
 - 正文中代码块语言后加 `try` 即为「实例」，渲染时附加「尝试一下 »」按钮；实例中含「预期报错」字样时，表示该实例故意演示报错。`python` 实例用 Pyodide 运行，展示 `print` 输出、报错信息和 Matplotlib 图像；不支持 `input()`。
 - 关卡与章节的 slug 只能用小写字母、数字和连字符；章节 slug 在关卡内唯一，且不能使用 `quiz`、`challenge`、`skip-test`（与路由冲突）。
 - 题目编号在关卡内唯一；每题 2–6 个选项，单选题恰好 1 个正确选项；题干、选项、解析支持 Markdown。闯关题库数量不得少于每次抽题数，及格题数不得大于抽题数。
-- 编程挑战的测试代码在学员代码之后、同一命名空间中运行，用 `assert` 加中文提示判定；参考答案只用于内容校验，不发给学员。
+- 编程挑战和编程练习的测试代码在学员代码之后、同一命名空间中运行，用 `assert` 加中文提示判定；参考答案只用于内容校验，不发给学员。
 - 图片：在编辑器中上传到 Directus 文件库后插入，地址形如 `/cms/assets/<文件 id>`，任何人可读。
 
 **发布流程**：编辑保存后，Directus Flow「教程变更后重建网站索引」调用 `http://api:3000/api/cms/webhook`（请求头带 `X-CMS-Secret`）；API 防抖 3 秒后用只读令牌 `CMS_TOKEN` 读取全部内容，校验、渲染后在一个事务内替换索引。同一时间只运行一次重建，运行中收到的通知合并为结束后的下一次。API 启动时也会重建一次，Directus 未就绪时每 15 秒重试。网站管理后台显示索引状态和最近一次失败原因，并可「立即重建索引」。
@@ -214,14 +219,14 @@ Vue Router history 模式；未登录访问需登录的页面跳转登录页并�
 **账号与权限**：
 
 - Directus 管理员：首次部署时自动生成，邮箱与密码在 `.env.cms`（`ADMIN_EMAIL`、`ADMIN_PASSWORD`，登录后可在 Directus 中修改）；部署脚本用 `ADMIN_TOKEN` 维护内容结构。
-- 教程编辑：角色「教程编辑」，可增删改四个内容集合和文件库，不能修改结构、权限和设置；由管理员在 Directus「用户」中创建账号并分配此角色。
-- 网站后端：只读账号「智学 AI 接口」，只能读取四个内容集合，令牌即 `.env` 中的 `CMS_TOKEN`。
+- 教程编辑：角色「教程编辑」，可增删改五个内容集合和文件库，不能修改结构、权限和设置；由管理员在 Directus「用户」中创建账号并分配此角色。
+- 网站后端：只读账号「智学 AI 接口」，只能读取五个内容集合，令牌即 `.env` 中的 `CMS_TOKEN`。
 - 公开访问：只能读取文件库中的文件（用于教程图片）。
 - 授权：使用 Directus 12 免费的 Core 方案（MSCL-1.0-GPL 许可）：最多 3 个后台账号（管理员 + 2 名编辑）、25 个集合、5 个 Flow，修改历史保留 30 天，不支持字段级权限，并强制发送匿名使用统计。管理员首次登录时需设置项目所有者邮箱并接受 Directus 许可条款，授权弹窗选择「我正在使用核心计划」。
 
-**批量导入与本地目录**：`server/scripts/cms-import.js`（`deploy/deploy.sh cms-import <容器内目录> [--replace]`）把目录格式的教程（`courses.json` + `<关卡>/NN-slug.md`、`quiz.json`、`challenge.md`）导入 Directus，导入后读回并与原目录逐项比对。2026-12-22 已用它迁移原仓库中的 `content/` 目录（最后一版见提交 `6928dc2`）。同一目录格式仍用于测试夹具（`server/test/fixtures/content/`）和不连接 Directus 的本机开发（`CMS_URL` 留空、`CONTENT_DIR` 指向目录）。
+**批量导入与本地目录**：`server/scripts/cms-import.js`（`deploy/deploy.sh cms-import <容器内目录> [--replace]`）把目录格式的教程（`courses.json` + `<关卡>/NN-slug.md`、`quiz.json`、`challenge.md`、`exercises/<编号>.md`、`images/`）导入 Directus，导入后读回并与原目录逐项比对；正文用 `images/xxx.svg` 引用的图片会上传到文件库并改写地址。2026-12-22 已用它迁移原仓库中的 `content/` 目录（最后一版见提交 `6928dc2`）。`server/scripts/cms-update.js`（`deploy/deploy.sh cms-update <容器内目录> [关卡…] [--base <导出目录>] [--apply]`）用同样格式的目录增量更新已有内容：只改有差异的章节、编程练习和编程挑战，不删除内容；默认只预览。同一目录格式仍用于测试夹具（`server/test/fixtures/content/`）和不连接 Directus 的本机开发（`CMS_URL` 留空、`CONTENT_DIR` 指向目录）。
 
-**内容校验**：`npm run check:content [关卡 slug…]` 从 Directus 读取内容（`.env` 中的 `CMS_URL`、`CMS_TOKEN`），在 Node 版 Pyodide 中运行全部实例（标注「预期报错」的必须报错），并验证每个编程挑战「起始代码不能通过测试、参考答案必须通过测试」；加 `--dir <目录>` 改为校验本地目录。需先执行一次 `npm run build`（准备 Pyodide 与扩展包）。
+**内容校验**：`npm run check:content [关卡 slug[/章节 slug]…]` 从 Directus 读取内容（`.env` 中的 `CMS_URL`、`CMS_TOKEN`），在 Node 版 Pyodide 中运行全部实例（标注「预期报错」的必须报错），并验证每个编程挑战和编程练习「起始代码不能通过测试、参考答案必须通过测试」；加 `--dir <目录>` 改为校验本地目录。需先执行一次 `npm run build`（准备 Pyodide 与扩展包）。
 
 ## 9. 技术方案
 
@@ -272,9 +277,9 @@ AI_Academy/
 
 - 所有用户代码只在**浏览器端**执行，服务器不执行任何用户代码。
 - HTML/CSS/JS（运行方式保留，当前没有使用它的关卡）：结果放在 `<iframe sandbox="allow-scripts allow-modals">`（不带 `allow-same-origin`），用 `srcdoc` 注入，无法访问本站 Cookie、存储和页面。
-- Python：在 Web Worker 中运行 Pyodide；超时（实例 10 秒，编程挑战按 `timeout` 设置，从 Pyodide 和所需包加载完成后开始计时）后终止 Worker 并提示；输出超过 100 KB 截断。Matplotlib 使用 Agg 后端，`plt.show()` 时把图像转成 PNG 显示。
+- Python：在 Web Worker 中运行 Pyodide；超时（实例 10 秒，编程练习和编程挑战按 `timeout` 设置，从 Pyodide 和所需包加载完成后开始计时）后终止 Worker 并提示；输出超过 100 KB 截断。Matplotlib 使用 Agg 后端，`plt.show()` 时把图像转成 PNG 显示。
 - Pyodide 首次加载约 10 MB，首次使用数据分析包时再按需下载（nginx 以 gzip 预压缩文件提供），运行页显示加载状态，之后由浏览器缓存。
-- 编程挑战在浏览器判题，可被伪造；测验答案只在服务端，交卷后才返回解析。
+- 编程练习和编程挑战在浏览器判题，可被伪造；测验答案只在服务端，交卷后才返回解析。
 
 ## 11. 非功能要求
 
@@ -343,3 +348,4 @@ AI_Academy/
 12. 学习内容改为 Python、机器学习、AI、大模型、Agent，采用逐级闯关；大模型与 Agent 只讲概念；HTML/CSS/JS 下线；章节自由阅读、只锁关底挑战；不做排行榜；分批上线：先上线第 1–3 关，再上线第 4、5 关，然后上线第 6 关，最后上线第 7、8 关（2026-11-14）。
 13. 界面参考知乎，蓝色主题（2026-11-14）。
 14. 教程内容改由内容管理系统 Directus 管理，不再放在代码仓库和镜像中；保存后自动更新网站（2026-12-22）。
+15. 第 1–6 关教程补充讲解、常见错误、综合案例、示意图和章末编程练习（2026-12-22）。

@@ -1,5 +1,13 @@
 // Directus 中的教程内容结构。cms-setup.js 按此创建或更新集合、字段和关联；indexer 按此读取。
-export const CONTENT_COLLECTIONS = ['stages', 'courses', 'lessons', 'questions'];
+import { splitChallenge } from '../content/markdown.js';
+
+export const CONTENT_COLLECTIONS = ['stages', 'courses', 'lessons', 'questions', 'exercises'];
+
+// 目录格式的编程练习 → exercises 集合的字段（所属章节与排序由调用方补充）
+export function exerciseFields({ id, title, difficulty, timeout, body }) {
+  const { body: text, starter, test, solution } = splitChallenge(body);
+  return { eid: id, title, difficulty: difficulty ?? 'easy', timeout: timeout ?? 10, body: text, starter, test, solution };
+}
 
 const zh = (translation) => [{ language: 'zh-CN', translation }];
 
@@ -144,6 +152,27 @@ export const COLLECTIONS = [
       field('explanation', 'text', '解析', { ...markdown, required: true, sort: 8 }),
     ],
   },
+  {
+    collection: 'exercises',
+    meta: { icon: 'code', sort_field: 'sort', display_template: '{{title}}', translations: zh('编程练习'), note: '章末的编程练习，在章节页面内作答；同一章内按拖动顺序排列' },
+    fields: [
+      idField(),
+      sortField(),
+      field('eid', 'string', '练习编号', { required: true, interface: 'input', note: '关卡内唯一：小写字母、数字和连字符，上线后不要修改', width: 'half', sort: 3 }),
+      field('title', 'string', '标题', { required: true, interface: 'input', width: 'half', sort: 4 }),
+      field('difficulty', 'string', '难度', {
+        interface: 'select-dropdown',
+        options: { choices: [{ text: '简单', value: 'easy' }, { text: '中等', value: 'medium' }, { text: '较难', value: 'hard' }] },
+        width: 'half',
+        sort: 5,
+      }, { default_value: 'easy' }),
+      field('timeout', 'integer', '时限（秒）', { interface: 'input', width: 'half', sort: 6 }, { default_value: 10 }),
+      field('body', 'text', '题面', { ...markdown, required: true, sort: 7 }),
+      field('starter', 'text', '起始代码', { ...pythonCode, required: true, sort: 8 }),
+      field('test', 'text', '测试代码', { ...pythonCode, required: true, note: '接在学员代码之后运行，用 assert 加中文提示', sort: 9 }),
+      field('solution', 'text', '参考答案', { ...pythonCode, required: true, note: '不会发给学员；用于校验测试', sort: 10 }),
+    ],
+  },
 ];
 
 // 多对一关联：many_collection.many_field → one_collection；oneField 为“一”端显示列表的别名字段
@@ -161,4 +190,5 @@ export const RELATIONS = [
     filter: { course: { _eq: '{{course}}' } },
     sort: 4,
   },
+  { collection: 'exercises', field: 'lesson', related: 'lessons', label: '所属章节', required: true, oneField: 'exercises', oneLabel: '编程练习', sort: 2 },
 ];
