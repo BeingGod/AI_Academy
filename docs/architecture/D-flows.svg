@@ -12,7 +12,7 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 .ng{fill:#fff;stroke:#0e9f6e;stroke-width:2}
 .ap{fill:#fff;stroke:#e8890c;stroke-width:2}
 .ex{fill:#fff;stroke:#dc2626;stroke-width:2}
-.bd{fill:#fff;stroke:#64748b;stroke-width:2;stroke-dasharray:6 4}
+.cm{fill:#fff;stroke:#7c3aed;stroke-width:2}
 </style>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs>
 <rect width="1200" height="750" fill="#ffffff"/>
@@ -30,15 +30,15 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 <rect x="20" y="542" width="160" height="140" rx="12" fill="#056de8"/>
 </g>
 <g text-anchor="middle">
-<text class="ln" x="100" y="146">① 内容发布</text><text class="ln2" x="100" y="168">CMS → 站内索引</text>
+<text class="ln" x="100" y="146">① 内容发布</text><text class="ln2" x="100" y="168">Directus → 网站索引</text>
 <text class="ln" x="100" y="300">② 登录鉴权</text><text class="ln2" x="100" y="322">JWT · HttpOnly Cookie</text>
 <text class="ln" x="100" y="454">③ AI 课程问答</text><text class="ln2" x="100" y="476">RAG + Codex Agent</text>
 <text class="ln" x="100" y="608">④ 在线运行</text><text class="ln2" x="100" y="630">与编程挑战</text>
 </g>
 
 <!-- lane 1 -->
-<rect class="bd" x="195" y="102" width="145" height="96" rx="10"/>
-<rect class="bd" x="363" y="102" width="145" height="96" rx="10"/>
+<rect class="cm" x="195" y="102" width="145" height="96" rx="10"/>
+<rect class="cm" x="363" y="102" width="145" height="96" rx="10"/>
 <rect class="ap" x="531" y="102" width="145" height="96" rx="10"/>
 <rect class="ap" x="699" y="102" width="145" height="96" rx="10"/>
 <rect class="ap" x="867" y="102" width="145" height="96" rx="10"/>
@@ -73,12 +73,12 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 </g>
 
 <g text-anchor="middle">
-<text class="t" x="267" y="130">编写教程</text><text class="s" x="267" y="152">Directus 后台</text><text class="s" x="267" y="170">/cms/admin</text><text class="s" x="267" y="188">章节 · 题目 · 挑战</text>
-<text class="t" x="435" y="130">保存触发</text><text class="s" x="435" y="152">Directus Flow</text><text class="s" x="435" y="170">调用 api webhook</text><text class="s" x="435" y="188">防抖 3 秒合并</text>
-<text class="t" x="603" y="130">建索引</text><text class="s" x="603" y="152">从 CMS 读取全部教程</text><text class="s" x="603" y="170">启动 / 变更 / 手动</text><text class="s" x="603" y="188">Markdown → HTML</text>
-<text class="t" x="771" y="130">单事务写库</text><text class="s" x="771" y="152">替换课程/章节/题目</text><text class="s" x="771" y="170">重建 FTS5 全文索引</text><text class="s" x="771" y="188">失败回滚旧索引</text>
-<text class="t" x="939" y="130">API 提供</text><text class="s" x="939" y="152">/api/courses/…</text><text class="s" x="939" y="170">/api/search</text><text class="s" x="939" y="188">RAG 索引随之刷新</text>
-<text class="t" x="1107" y="130">前端渲染</text><text class="s" x="1107" y="152">章节正文 + 目录</text><text class="s" x="1107" y="170">「尝试一下」链接</text><text class="s" x="1107" y="188">章末练习</text>
+<text class="t" x="267" y="130">编写教程</text><text class="s" x="267" y="152">Directus 后台</text><text class="s" x="267" y="170">章节 · 题目 · 挑战</text><text class="s" x="267" y="188">保存即发布，草稿除外</text>
+<text class="t" x="435" y="130">Flow 通知</text><text class="s" x="435" y="152">增删改后自动触发</text><text class="s" x="435" y="170">内网调用 webhook</text><text class="s" x="435" y="188">带 X-CMS-Secret</text>
+<text class="t" x="603" y="130">防抖合并</text><text class="s" x="603" y="152">3 秒内多次保存合一</text><text class="s" x="603" y="170">同时只跑一次重建</text><text class="s" x="603" y="188">启动 / 手动重建不等待</text>
+<text class="t" x="771" y="130">读取并校验</text><text class="s" x="771" y="152">只读令牌读取 CMS</text><text class="s" x="771" y="170">过滤草稿 · 校验规则</text><text class="s" x="771" y="188">Markdown → HTML</text>
+<text class="t" x="939" y="130">单事务写库</text><text class="s" x="939" y="152">替换课程/章节/题目</text><text class="s" x="939" y="170">重建 FTS5 全文索引</text><text class="s" x="939" y="188">失败保留旧索引</text>
+<text class="t" x="1107" y="130">网站更新</text><text class="s" x="1107" y="152">刷新即见新教程</text><text class="s" x="1107" y="170">搜索同步更新</text><text class="s" x="1107" y="188">AI 问答资料同步</text>
 
 <text class="t" x="267" y="284">提交登录</text><text class="s" x="267" y="306">POST</text><text class="s" x="267" y="324">/api/auth/login</text><text class="s" x="267" y="342">（注册成功同理）</text>
 <text class="t" x="435" y="284">校验身份</text><text class="s" x="435" y="306">按 IP 限流</text><text class="s" x="435" y="324">scrypt 比对密码</text><text class="s" x="435" y="342">连错 5 次锁 15 分</text>
@@ -107,6 +107,6 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 <rect class="br" x="60" y="708" width="28" height="16" rx="4"/><text class="s" x="96" y="721">浏览器</text>
 <rect class="ng" x="160" y="708" width="28" height="16" rx="4"/><text class="s" x="196" y="721">nginx（web 容器）</text>
 <rect class="ap" x="330" y="708" width="28" height="16" rx="4"/><text class="s" x="366" y="721">api 容器</text>
-<rect class="bd" x="440" y="708" width="28" height="16" rx="4"/><text class="s" x="476" y="721">cms 容器（Directus）</text>
+<rect class="cm" x="440" y="708" width="28" height="16" rx="4"/><text class="s" x="476" y="721">cms 容器（Directus）</text>
 </g>
 </svg>
