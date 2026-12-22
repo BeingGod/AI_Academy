@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1108" viewBox="0 0 1200 1108">
+<style>
+text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+.h1{font-size:24px;font-weight:700}
+.sub{font-size:13px;fill:#6b7280}
+.lab{font-size:17px;font-weight:700;fill:#fff}
+.lab2{font-size:12px;fill:#fff;opacity:.9}
+.hd{font-size:15px;font-weight:700}
+.bt{font-size:14px;font-weight:700}
+.b{font-size:13px}
+.s{font-size:12px;fill:#4b5563}
+.tag{font-size:12px;font-weight:700;fill:#dc2626}
+.m{font-family:"Noto Sans Mono CJK SC",Consolas,monospace;font-size:13px;font-weight:700}
+.box{fill:#fff;rx:8}
+.ar{stroke:#64748b;stroke-width:2;fill:none;marker-end:url(#a)}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+<rect width="1200" height="1108" fill="#ffffff"/>
+<text class="h1" x="20" y="42">智学 AI · 分层架构图</text>
+<text class="sub" x="20" y="64">前后端分离：浏览器只通过 /api 与后端通信；用户代码在浏览器内运行，服务器不执行任何用户代码</text>
+
+<!-- L1 前端 -->
+<rect x="20" y="80" width="1160" height="220" rx="12" fill="#f3f8ff" stroke="#cfe1fb"/>
+<rect x="20" y="80" width="112" height="220" rx="12" fill="#056de8"/>
+<text class="lab" x="76" y="186" text-anchor="middle">前端层</text>
+<text class="lab2" x="76" y="206" text-anchor="middle">浏览器</text>
+<text class="hd" x="150" y="108">Vue 3 单页应用 · Vite 构建 · Vue Router（history 模式）</text>
+<g stroke="#cfe1fb">
+<rect class="box" x="150" y="122" width="300" height="166"/>
+<rect class="box" x="462" y="122" width="240" height="166"/>
+<rect class="box" x="714" y="122" width="230" height="166"/>
+<rect class="box" x="956" y="122" width="214" height="166"/>
+</g>
+<text class="bt" x="166" y="146">页面（views）</text>
+<text class="b" x="166" y="172">学习地图 · 关卡页 · 章节阅读</text>
+<text class="b" x="166" y="194">站内搜索 · 在线运行 /try</text>
+<text class="b" x="166" y="216">关底测验 · 跳级测验 · 编程挑战</text>
+<text class="b" x="166" y="238">登录 · 注册（邮箱验证码）</text>
+<text class="b" x="166" y="260">个人中心 · 管理后台 · 404</text>
+<text class="bt" x="478" y="146">组件（components）</text>
+<text class="b" x="478" y="172">AI 课程问答悬浮球</text>
+<text class="b" x="478" y="194">AI 编程提示</text>
+<text class="b" x="478" y="216">CodeMirror 6 代码编辑器</text>
+<text class="b" x="478" y="238">章末练习 · 题目卡片</text>
+<text class="b" x="478" y="260">等级卡片 · 徽章弹窗</text>
+<text class="bt" x="730" y="146">浏览器内运行代码</text>
+<text class="b" x="730" y="172">Pyodide（Python → WASM）</text>
+<text class="b" x="730" y="194">在 Web Worker 中执行</text>
+<text class="b" x="730" y="216">NumPy · Pandas · Matplotlib</text>
+<text class="b" x="730" y="238">iframe 沙箱（HTML/JS）</text>
+<text class="b" x="730" y="260">编程挑战的隐藏测试</text>
+<text class="bt" x="972" y="146">通信与状态</text>
+<text class="b" x="972" y="172">api.js：fetch 封装</text>
+<text class="b" x="972" y="194">NDJSON 流式读取</text>
+<text class="b" x="972" y="216">session.js：当前用户</text>
+<text class="b" x="972" y="238">sessionStorage：问答</text>
+<text class="b" x="972" y="260">markdown-it 渲染回答</text>
+
+<line class="ar" x1="640" y1="302" x2="640" y2="333"/>
+<text class="s" x="652" y="322">HTTP 同源请求 · Cookie: token=JWT · JSON / NDJSON 流</text>
+
+<!-- L2 接入层 -->
+<rect x="20" y="336" width="1160" height="110" rx="12" fill="#effaf5" stroke="#bfe8d3"/>
+<rect x="20" y="336" width="112" height="110" rx="12" fill="#0e9f6e"/>
+<text class="lab" x="76" y="388" text-anchor="middle">接入层</text>
+<text class="lab2" x="76" y="408" text-anchor="middle">web 容器</text>
+<text class="hd" x="150" y="362">nginx（stable-alpine）· 容器内 :8080 · 宿主机 :18080</text>
+<g stroke="#bfe8d3">
+<rect class="box" x="150" y="374" width="196" height="60"/>
+<rect class="box" x="356" y="374" width="196" height="60"/>
+<rect class="box" x="562" y="374" width="196" height="60"/>
+<rect class="box" x="768" y="374" width="196" height="60"/>
+<rect class="box" x="974" y="374" width="196" height="60"/>
+</g>
+<text class="m" x="164" y="398">/</text><text class="s" x="164" y="420">SPA 静态文件 · history 回退</text>
+<text class="m" x="370" y="398">/api/</text><text class="s" x="370" y="420">反向代理 → api:3000</text>
+<text class="m" x="576" y="398">/api/ai/</text><text class="s" x="576" y="420">关闭缓冲 · 流式 · 120s</text>
+<text class="m" x="782" y="398">/assets/ · /pyodide/</text><text class="s" x="782" y="420">长缓存 · gzip_static</text>
+<text class="m" x="988" y="398">安全</text><text class="s" x="988" y="420">安全响应头 · 请求体 ≤ 64k</text>
+
+<line class="ar" x1="640" y1="448" x2="640" y2="479"/>
+<text class="s" x="652" y="468">proxy_pass（compose 内网，api 不对外暴露端口）</text>
+
+<!-- L3 应用层 -->
+<rect x="20" y="482" width="1160" height="308" rx="12" fill="#fff8ef" stroke="#f6d7a8"/>
+<rect x="20" y="482" width="112" height="308" rx="12" fill="#e8890c"/>
+<text class="lab" x="76" y="629" text-anchor="middle">应用层</text>
+<text class="lab2" x="76" y="649" text-anchor="middle">api 容器</text>
+<text class="hd" x="150" y="508">Express 5 · Node 22 · :3000 —— 只提供 JSON API，不渲染页面</text>
+<g stroke="#f6d7a8">
+<rect class="box" x="150" y="522" width="150" height="40"/>
+<rect class="box" x="324" y="522" width="150" height="40"/>
+<rect class="box" x="498" y="522" width="150" height="40"/>
+<rect class="box" x="672" y="522" width="150" height="40"/>
+<rect class="box" x="846" y="522" width="150" height="40"/>
+<rect class="box" x="1020" y="522" width="150" height="40"/>
+</g>
+<g class="s" text-anchor="middle">
+<text x="225" y="547">no-store 缓存头</text>
+<text x="399" y="547">express.json ≤ 32kb</text>
+<text x="573" y="547">csrfGuard：JSON+同源</text>
+<text x="747" y="547">authMiddleware：JWT</text>
+<text x="921" y="547">路由分发</text>
+<text x="1095" y="547">errorHandler</text>
+</g>
+<g class="ar"><line x1="300" y1="542" x2="322" y2="542"/><line x1="474" y1="542" x2="496" y2="542"/><line x1="648" y1="542" x2="670" y2="542"/><line x1="822" y1="542" x2="844" y2="542"/><line x1="996" y1="542" x2="1018" y2="542"/></g>
+<g stroke="#f6d7a8">
+<rect class="box" x="150" y="576" width="138" height="80"/>
+<rect class="box" x="297" y="576" width="138" height="80"/>
+<rect class="box" x="444" y="576" width="138" height="80"/>
+<rect class="box" x="591" y="576" width="138" height="80"/>
+<rect class="box" x="738" y="576" width="138" height="80"/>
+<rect class="box" x="885" y="576" width="138" height="80"/>
+<rect class="box" x="1032" y="576" width="138" height="80"/>
+</g>
+<g text-anchor="middle">
+<text class="m" x="219" y="600">content</text><text class="s" x="219" y="622">学习地图 · 关卡</text><text class="s" x="219" y="641">章节 · 搜索</text>
+<text class="m" x="366" y="600">auth</text><text class="s" x="366" y="622">登录 · 退出</text><text class="s" x="366" y="641">当前用户 · 改密</text>
+<text class="m" x="513" y="600">register</text><text class="s" x="513" y="622">发送验证码</text><text class="s" x="513" y="641">邮箱注册</text>
+<text class="m" x="660" y="600">me</text><text class="s" x="660" y="622">进度 · 收藏</text><text class="s" x="660" y="641">requireUser</text>
+<text class="m" x="807" y="600">game</text><text class="s" x="807" y="622">测验 · 练习 · 挑战</text><text class="s" x="807" y="641">经验 · 徽章</text>
+<text class="m" x="954" y="600">ai</text><text class="s" x="954" y="622">提示 · 问答</text><text class="s" x="954" y="641">流式 · 限额</text>
+<text class="m" x="1101" y="600">admin</text><text class="s" x="1101" y="622">用户 · 索引 · 统计</text><text class="s" x="1101" y="641">requireAdmin</text>
+</g>
+<g stroke="#f6d7a8">
+<rect class="box" x="150" y="670" width="196" height="110"/>
+<rect class="box" x="356" y="670" width="196" height="110"/>
+<rect class="box" x="562" y="670" width="196" height="110"/>
+<rect class="box" x="768" y="670" width="196" height="110"/>
+<rect class="box" x="974" y="670" width="196" height="110"/>
+</g>
+<text class="bt" x="164" y="692">内容索引 content/</text><text class="s" x="164" y="714">gray-matter 解析 Markdown</text><text class="s" x="164" y="734">markdown-it + highlight.js</text><text class="s" x="164" y="754">单事务替换 + 重建 FTS5</text>
+<text class="bt" x="370" y="692">闯关规则 game.js</text><text class="s" x="370" y="714">解锁 · 经验 · Lv1–Lv10</text><text class="s" x="370" y="734">随机抽题 · 服务端判分</text><text class="s" x="370" y="754">未通过冷却 · 徽章</text>
+<text class="bt" x="576" y="692">认证 auth/</text><text class="s" x="576" y="714">JWT HS256 · 吊销 · 令牌版本</text><text class="s" x="576" y="734">scrypt 密码哈希</text><text class="s" x="576" y="754">登录限流 · 失败锁定</text>
+<text class="bt" x="782" y="692">AI 助教 ai/</text><text class="tag" x="782" y="714">Agent：OpenAI Codex SDK</text><text class="s" x="782" y="734">模型：DeepSeek deepseek-flash</text><text class="s" x="782" y="754">禁用 shell 等工具 · 只读沙箱</text><text class="s" x="782" y="774">retriever：Orama 检索 · 限额</text>
+<text class="bt" x="988" y="692">邮件 mail.js</text><text class="s" x="988" y="714">nodemailer · SMTP 465</text><text class="s" x="988" y="734">注册验证码邮件</text><text class="s" x="988" y="754">按邮箱 / IP / 全站限频</text>
+
+<line class="ar" x1="430" y1="792" x2="430" y2="823"/>
+<text class="s" x="442" y="812">node:sqlite 读写</text>
+<line class="ar" x1="842" y1="823" x2="842" y2="792"/>
+<text class="s" x="854" y="812">启动时 / 管理员重建时读取并建索引</text>
+
+<!-- L4 数据层 -->
+<rect x="20" y="826" width="1160" height="150" rx="12" fill="#f6f3ff" stroke="#ddd2fb"/>
+<rect x="20" y="826" width="112" height="150" rx="12" fill="#7c3aed"/>
+<text class="lab" x="76" y="898" text-anchor="middle">数据层</text>
+<text class="lab2" x="76" y="918" text-anchor="middle">持久化</text>
+<g stroke="#ddd2fb">
+<rect class="box" x="150" y="838" width="560" height="128"/>
+<rect class="box" x="722" y="838" width="240" height="128"/>
+<rect class="box" x="974" y="838" width="196" height="128"/>
+</g>
+<text class="bt" x="166" y="861">SQLite · data/app.db（node:sqlite · WAL · 启动时迁移）</text>
+<text class="bt" x="166" y="886" style="font-size:12px;fill:#7c3aed">账号</text>
+<text class="s" x="166" y="905">users · email_codes</text><text class="s" x="166" y="923">revoked_tokens</text><text class="s" x="166" y="941">meta（迁移 · 密钥）</text>
+<text class="bt" x="330" y="886" style="font-size:12px;fill:#7c3aed">教程索引（可重建）</text>
+<text class="s" x="330" y="905">courses · lessons</text><text class="s" x="330" y="923">lessons_fts（FTS5）</text><text class="s" x="330" y="941">questions · challenges</text>
+<text class="bt" x="510" y="886" style="font-size:12px;fill:#7c3aed">学习记录</text>
+<text class="s" x="510" y="905">progress · bookmarks</text><text class="s" x="510" y="923">quiz_attempts · practice_solved</text><text class="s" x="510" y="941">challenge_passes · ai_requests</text>
+<text class="bt" x="738" y="861">content/ 教程源文件</text>
+<text class="s" x="738" y="885">courses.json：4 阶段 8 关</text><text class="s" x="738" y="905">*.md：56 章教程</text><text class="s" x="738" y="925">quiz.json：题库</text><text class="s" x="738" y="945">challenge.md：编程挑战</text>
+<text class="bt" x="990" y="861">内存 RAG 索引</text>
+<text class="tag" x="990" y="885">框架：Orama + jieba 分词</text><text class="s" x="990" y="905">BM25 · 小节切块 ≈900 字</text><text class="s" x="990" y="925">标题加权 · 当前章节加权</text><text class="s" x="990" y="945">重建教程索引后失效</text>
+
+<line class="ar" x1="640" y1="978" x2="640" y2="1009"/>
+<text class="s" x="652" y="998">出站调用：Codex 子进程 → DeepSeek（HTTPS）　mail.js → SMTP（SSL）</text>
+
+<!-- L5 外部 -->
+<rect x="20" y="1012" width="1160" height="76" rx="12" fill="#fdf2f2" stroke="#f5c7c7"/>
+<rect x="20" y="1012" width="112" height="76" rx="12" fill="#dc2626"/>
+<text class="lab" x="76" y="1056" text-anchor="middle">外部服务</text>
+<g stroke="#f5c7c7"><rect class="box" x="150" y="1025" width="500" height="50"/><rect class="box" x="670" y="1025" width="500" height="50"/></g>
+<text class="bt" x="166" y="1055">DeepSeek API<tspan class="s" font-weight="400">　Responses 接口 /responses · Codex 的模型提供方</tspan></text>
+<text class="bt" x="686" y="1055">SMTP 邮箱<tspan class="s" font-weight="400">　SSL 465 · 发送注册验证码</tspan></text>
+</svg>

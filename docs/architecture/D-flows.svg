@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+<style>
+text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+.h1{font-size:24px;font-weight:700}
+.sub{font-size:13px;fill:#6b7280}
+.ln{font-size:16px;font-weight:700;fill:#fff}
+.ln2{font-size:12px;fill:#fff;opacity:.9}
+.t{font-size:13.5px;font-weight:700}
+.s{font-size:12px;fill:#4b5563}
+.ar{stroke:#94a3b8;stroke-width:2;fill:none;marker-end:url(#a)}
+.br{fill:#fff;stroke:#056de8;stroke-width:2}
+.ng{fill:#fff;stroke:#0e9f6e;stroke-width:2}
+.ap{fill:#fff;stroke:#e8890c;stroke-width:2}
+.ex{fill:#fff;stroke:#dc2626;stroke-width:2}
+.bd{fill:#fff;stroke:#64748b;stroke-width:2;stroke-dasharray:6 4}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs>
+<rect width="1200" height="750" fill="#ffffff"/>
+<text class="h1" x="20" y="42">智学 AI · 核心流程图</text>
+<text class="sub" x="20" y="64">四条关键链路；方框边框颜色表示该步骤在哪里执行</text>
+
+<g>
+<rect x="20" y="80" width="1160" height="140" rx="12" fill="#f8fafc"/>
+<rect x="20" y="234" width="1160" height="140" rx="12" fill="#f8fafc"/>
+<rect x="20" y="388" width="1160" height="140" rx="12" fill="#f8fafc"/>
+<rect x="20" y="542" width="1160" height="140" rx="12" fill="#f8fafc"/>
+<rect x="20" y="80" width="160" height="140" rx="12" fill="#7c3aed"/>
+<rect x="20" y="234" width="160" height="140" rx="12" fill="#e8890c"/>
+<rect x="20" y="388" width="160" height="140" rx="12" fill="#dc2626"/>
+<rect x="20" y="542" width="160" height="140" rx="12" fill="#056de8"/>
+</g>
+<g text-anchor="middle">
+<text class="ln" x="100" y="146">① 内容发布</text><text class="ln2" x="100" y="168">Markdown → 数据库</text>
+<text class="ln" x="100" y="300">② 登录鉴权</text><text class="ln2" x="100" y="322">JWT · HttpOnly Cookie</text>
+<text class="ln" x="100" y="454">③ AI 课程问答</text><text class="ln2" x="100" y="476">RAG + Codex Agent</text>
+<text class="ln" x="100" y="608">④ 在线运行</text><text class="ln2" x="100" y="630">与编程挑战</text>
+</g>
+
+<!-- lane 1 -->
+<rect class="bd" x="195" y="102" width="145" height="96" rx="10"/>
+<rect class="bd" x="363" y="102" width="145" height="96" rx="10"/>
+<rect class="ap" x="531" y="102" width="145" height="96" rx="10"/>
+<rect class="ap" x="699" y="102" width="145" height="96" rx="10"/>
+<rect class="ap" x="867" y="102" width="145" height="96" rx="10"/>
+<rect class="br" x="1035" y="102" width="145" height="96" rx="10"/>
+<!-- lane 2 -->
+<rect class="br" x="195" y="256" width="145" height="96" rx="10"/>
+<rect class="ap" x="363" y="256" width="145" height="96" rx="10"/>
+<rect class="ap" x="531" y="256" width="145" height="96" rx="10"/>
+<rect class="ap" x="699" y="256" width="145" height="96" rx="10"/>
+<rect class="ap" x="867" y="256" width="145" height="96" rx="10"/>
+<rect class="ap" x="1035" y="256" width="145" height="96" rx="10"/>
+<!-- lane 3 -->
+<rect class="br" x="195" y="410" width="145" height="96" rx="10"/>
+<rect class="ap" x="363" y="410" width="145" height="96" rx="10"/>
+<rect class="ap" x="531" y="410" width="145" height="96" rx="10"/>
+<rect class="ap" x="699" y="410" width="145" height="96" rx="10"/>
+<rect class="ap" x="867" y="410" width="145" height="96" rx="10"/>
+<rect class="ng" x="1035" y="410" width="145" height="96" rx="10"/>
+<!-- lane 4 -->
+<rect class="br" x="195" y="564" width="145" height="96" rx="10"/>
+<rect class="br" x="363" y="564" width="145" height="96" rx="10"/>
+<rect class="br" x="531" y="564" width="145" height="96" rx="10"/>
+<rect class="br" x="699" y="564" width="145" height="96" rx="10"/>
+<rect class="br" x="867" y="564" width="145" height="96" rx="10"/>
+<rect class="ap" x="1035" y="564" width="145" height="96" rx="10"/>
+
+<g class="ar">
+<line x1="340" y1="150" x2="361" y2="150"/><line x1="508" y1="150" x2="529" y2="150"/><line x1="676" y1="150" x2="697" y2="150"/><line x1="844" y1="150" x2="865" y2="150"/><line x1="1012" y1="150" x2="1033" y2="150"/>
+<line x1="340" y1="304" x2="361" y2="304"/><line x1="508" y1="304" x2="529" y2="304"/><line x1="676" y1="304" x2="697" y2="304"/><line x1="844" y1="304" x2="865" y2="304"/><line x1="1012" y1="304" x2="1033" y2="304"/>
+<line x1="340" y1="458" x2="361" y2="458"/><line x1="508" y1="458" x2="529" y2="458"/><line x1="676" y1="458" x2="697" y2="458"/><line x1="844" y1="458" x2="865" y2="458"/><line x1="1012" y1="458" x2="1033" y2="458"/>
+<line x1="340" y1="612" x2="361" y2="612"/><line x1="508" y1="612" x2="529" y2="612"/><line x1="676" y1="612" x2="697" y2="612"/><line x1="844" y1="612" x2="865" y2="612"/><line x1="1012" y1="612" x2="1033" y2="612"/>
+</g>
+
+<g text-anchor="middle">
+<text class="t" x="267" y="130">编写教程</text><text class="s" x="267" y="152">content/*.md</text><text class="s" x="267" y="170">quiz.json</text><text class="s" x="267" y="188">challenge.md</text>
+<text class="t" x="435" y="130">构建镜像</text><text class="s" x="435" y="152">content/ 打入</text><text class="s" x="435" y="170">api 镜像</text><text class="s" x="435" y="188">只读，随版本发布</text>
+<text class="t" x="603" y="130">建索引</text><text class="s" x="603" y="152">启动时自动执行</text><text class="s" x="603" y="170">或管理员手动重建</text><text class="s" x="603" y="188">Markdown → HTML</text>
+<text class="t" x="771" y="130">单事务写库</text><text class="s" x="771" y="152">替换课程/章节/题目</text><text class="s" x="771" y="170">重建 FTS5 全文索引</text><text class="s" x="771" y="188">失败回滚旧索引</text>
+<text class="t" x="939" y="130">API 提供</text><text class="s" x="939" y="152">/api/courses/…</text><text class="s" x="939" y="170">/api/search</text><text class="s" x="939" y="188">RAG 索引随之刷新</text>
+<text class="t" x="1107" y="130">前端渲染</text><text class="s" x="1107" y="152">章节正文 + 目录</text><text class="s" x="1107" y="170">「尝试一下」链接</text><text class="s" x="1107" y="188">章末练习</text>
+
+<text class="t" x="267" y="284">提交登录</text><text class="s" x="267" y="306">POST</text><text class="s" x="267" y="324">/api/auth/login</text><text class="s" x="267" y="342">（注册成功同理）</text>
+<text class="t" x="435" y="284">校验身份</text><text class="s" x="435" y="306">按 IP 限流</text><text class="s" x="435" y="324">scrypt 比对密码</text><text class="s" x="435" y="342">连错 5 次锁 15 分</text>
+<text class="t" x="603" y="284">签发 JWT</text><text class="s" x="603" y="306">HS256 签名</text><text class="s" x="603" y="324">sub · tv · jti</text><text class="s" x="603" y="342">有效期 7 天</text>
+<text class="t" x="771" y="284">写入 Cookie</text><text class="s" x="771" y="306">token=JWT</text><text class="s" x="771" y="324">HttpOnly</text><text class="s" x="771" y="342">SameSite=Lax</text>
+<text class="t" x="939" y="284">每次请求验签</text><text class="s" x="939" y="306">authMiddleware</text><text class="s" x="939" y="324">只认 HS256</text><text class="s" x="939" y="342">常量时间比较 + exp</text>
+<text class="t" x="1107" y="284">查库确认</text><text class="s" x="1107" y="306">账号处于启用状态</text><text class="s" x="1107" y="324">tv = token_version</text><text class="s" x="1107" y="342">jti 未被吊销</text>
+
+<text class="t" x="267" y="438">提问</text><text class="s" x="267" y="460">AI 悬浮球</text><text class="s" x="267" y="478">POST /api/ai/ask</text><text class="s" x="267" y="496">可结合当前章节</text>
+<text class="t" x="435" y="438">限额检查</text><text class="s" x="435" y="460">每人每日次数</text><text class="s" x="435" y="478">每分钟限流</text><text class="s" x="435" y="496">记入 ai_requests</text>
+<text class="t" x="603" y="438">Orama 检索</text><text class="s" x="603" y="460">jieba 中文分词</text><text class="s" x="603" y="478">BM25 打分</text><text class="s" x="603" y="496">取前 5 块资料</text>
+<text class="t" x="771" y="438">组装提示词</text><text class="s" x="771" y="460">【课程资料】</text><text class="s" x="771" y="478">要求用 [n] 标出处</text><text class="s" x="771" y="496">附近期对话</text>
+<text class="t" x="939" y="438">Codex Agent</text><text class="s" x="939" y="460">codex-sdk 子进程</text><text class="s" x="939" y="478">DeepSeek /responses</text><text class="s" x="939" y="496">无 shell · 只读沙箱</text>
+<text class="t" x="1107" y="438">回传结果</text><text class="s" x="1107" y="460">NDJSON 事件</text><text class="s" x="1107" y="478">nginx 关闭缓冲</text><text class="s" x="1107" y="496">整段回答 + 出处</text>
+
+<text class="t" x="267" y="592">打开代码</text><text class="s" x="267" y="614">/try/:c/:l/:n</text><text class="s" x="267" y="632">或编程挑战页</text><text class="s" x="267" y="650">从 API 取代码/题面</text>
+<text class="t" x="435" y="592">编辑代码</text><text class="s" x="435" y="614">CodeMirror 6</text><text class="s" x="435" y="632">可修改 · 可重置</text><text class="s" x="435" y="650">卡住可问 AI 提示</text>
+<text class="t" x="603" y="592">浏览器内运行</text><text class="s" x="603" y="614">Pyodide（WASM）</text><text class="s" x="603" y="632">在 Web Worker 中</text><text class="s" x="603" y="650">服务器不跑代码</text>
+<text class="t" x="771" y="592">显示结果</text><text class="s" x="771" y="614">标准输出 · 报错</text><text class="s" x="771" y="632">Matplotlib 图像</text><text class="s" x="771" y="650">超时自动中止</text>
+<text class="t" x="939" y="592">隐藏测试</text><text class="s" x="939" y="614">挑战的测试代码</text><text class="s" x="939" y="632">同在 Worker 运行</text><text class="s" x="939" y="650">全部通过才算过</text>
+<text class="t" x="1107" y="592">提交记录</text><text class="s" x="1107" y="614">POST challenge/pass</text><text class="s" x="1107" y="632">保存通过的代码</text><text class="s" x="1107" y="650">经验 · 徽章更新</text>
+</g>
+
+<g>
+<text class="s" x="20" y="720" font-weight="700" fill="#1f2937">图例</text>
+<rect class="br" x="60" y="708" width="28" height="16" rx="4"/><text class="s" x="96" y="721">浏览器</text>
+<rect class="ng" x="160" y="708" width="28" height="16" rx="4"/><text class="s" x="196" y="721">nginx（web 容器）</text>
+<rect class="ap" x="330" y="708" width="28" height="16" rx="4"/><text class="s" x="366" y="721">api 容器</text>
+<rect class="bd" x="440" y="708" width="28" height="16" rx="4"/><text class="s" x="476" y="721">开发 / 构建阶段</text>
+</g>
+</svg>

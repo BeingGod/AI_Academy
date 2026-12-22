@@ -10,6 +10,10 @@
     "create-admin": "node --disable-warning=ExperimentalWarning --env-file-if-exists=../.env scripts/create-admin.js"
   },
   "dependencies": {
+    "@node-rs/jieba": "^2.0.4",
+    "@openai/codex-sdk": "^0.179.0",
+    "@orama/orama": "^3.1.18",
+    "@orama/stopwords": "^3.1.18",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.4",
     "gray-matter": "^4.0.3",

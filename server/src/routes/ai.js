@@ -207,8 +207,8 @@ export function aiRouter(db, config, llm) {
     });
 
     const lastQuestion = [...history].reverse().find((item) => item.role === 'user')?.content ?? '';
-    let found = retrieve(db, question, { course, lesson });
-    if (found.length < 3 && lastQuestion) found = retrieve(db, `${question} ${lastQuestion}`, { course, lesson });
+    let found = await retrieve(db, question, { course, lesson });
+    if (found.length < 3 && lastQuestion) found = await retrieve(db, `${question} ${lastQuestion}`, { course, lesson });
     const best = found[0]?.score ?? 0;
     found = found.filter((item) => item.score >= best * 0.3);
     const sources = found.map((item, i) => ({

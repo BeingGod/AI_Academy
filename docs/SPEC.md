@@ -153,10 +153,10 @@
 | `GET /api/admin/stats` | 各关测验人次与通过率、挑战通过人数、题目正确率 | 管理员 |
 
 **AI 接口**（2026-12-19 新增）：
-- 大模型用 DeepSeek（OpenAI 兼容的 `/chat/completions`，默认 `deepseek-flash`、推理强度 `low`），API key 只放在 `.env` 的 `DEEPSEEK_API_KEY`；未配置或 `AI_ENABLED=false` 时前端隐藏入口，接口返回 503。
-- 响应为 NDJSON 流（`application/x-ndjson`，带 `X-Accel-Buffering: no`），每行一个事件：`start`（剩余次数；问答附带 `sources` 参考章节）→ `thinking` → 若干 `delta`（正文片段）→ `done` 或 `error`。参数错误、未登录、超限等在流开始前以普通 JSON 错误返回。
+- Agent 用 OpenAI Codex（`@openai/codex-sdk`，后端每次请求启动一次 `codex exec`），模型提供方配置为 DeepSeek 的 Responses 接口（`wire_api = "responses"`，默认 `deepseek-flash`、推理强度 `low`）。Codex 关闭 shell、图片查看、多代理、goals、skills 等内置工具和联网搜索，沙箱只读，只依据提示词作答；系统提示词通过 `model_instructions_file` 传入，`CODEX_HOME` 为每次请求单独创建、用完即删的临时目录，子进程只拿到 `PATH`、`HOME`/`CODEX_HOME`（指向该临时目录）和 `DEEPSEEK_API_KEY`。API key 只放在 `.env` 的 `DEEPSEEK_API_KEY`；未配置或 `AI_ENABLED=false` 时前端隐藏入口，接口返回 503。
+- 响应为 NDJSON 流（`application/x-ndjson`，带 `X-Accel-Buffering: no`），每行一个事件：`start`（剩余次数；问答附带 `sources` 参考章节）→ `thinking` → `delta`（正文；Codex 在一轮结束时整段返回回答，因此通常只有一个 `delta`）→ `done` 或 `error`。参数错误、未登录、超限等在流开始前以普通 JSON 错误返回。
 - 提示：服务端按 `course`/`lesson`/`n` 自行读取题面、初始代码、测试用例或教程原始代码，**不把参考答案发给模型**，提示词要求只给思路；学生代码截取前 12000 字符、运行结果截取后 3000 字符。
-- 问答（RAG）：把已开放关卡的章节按 h2/h3 小节切块（单块约 900 字），中文按字二元组、英文按单词分词，BM25 打分（标题命中加权，过滤“什么/怎么”等问句词；限定章节时当前章节加权），每章最多取 2 块、共 5 块作为【课程资料】，要求模型用 [n] 标注出处。索引在内存中，随教程重建自动失效。
+- 问答（RAG）：把已开放关卡的章节按 h2/h3 小节切块（单块约 900 字），用 Orama（`@orama/orama`）建内存全文索引并做 BM25 打分，分词器为 jieba（`@node-rs/jieba`，搜索引擎模式，英文转小写，去掉 Orama 中文停用词和“什么/怎么”等问句词）；标题命中加权（boost 2），限定章节时当前章节加权，每章最多取 2 块、共 5 块作为【课程资料】，要求模型用 [n] 标注出处。索引在内存中，随教程重建自动失效。
 - 限额：每位学员每天 `AI_USER_DAILY_LIMIT` 次（默认 50，北京时间零点重置，管理员不限）、全站每天 `AI_GLOBAL_DAILY_CAP` 次、每人每分钟 `AI_PER_MINUTE_LIMIT` 次；上游失败不计次数。
 - 前端用 markdown-it（`html: false`）渲染回答，外链新标签页打开，[n] 渲染为跳转到对应章节的角标。
 

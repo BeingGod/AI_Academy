@@ -1,21 +1,36 @@
+import { Jieba } from '@node-rs/jieba';
+import { dict } from '@node-rs/jieba/dict.js';
+import { create, insertMultiple, search } from '@orama/orama';
+import { stopwords as mandarinStopwords } from '@orama/stopwords/mandarin';
 import { getMeta } from '../db.js';
 
-const K1 = 1.2;
-const B = 0.75;
 const MAX_CHUNK = 900;
-const CJK_RUN = /[\u3400-\u9fff]+/g;
-const WORD = /[a-z_][a-z0-9_]*|\d+(?:\.\d+)?/g;
+const CANDIDATES = 40;
 const ENTITIES = { '&lt;': '<', '&gt;': '>', '&amp;': '&', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
+const QUESTION_WORDS = [
+  '什么', '怎么', '怎样', '怎么办', '为什么', '如何', '请问', '一下', '可以', '能不能', '是不是', '区别', '意思',
+  '哪些', '一个', '这个', '那个', '我们', '你们', '讲讲', '解释', '介绍', '告诉', '帮我', '吗', '呢', '的', '了', '是',
+];
 
-const QUERY_STOP = new Set(
-  [
-    '什么', '是什', '么是', '么样', '怎么', '怎样', '么办', '么用', '为什', '如何', '有什', '么区', '么意', '意思',
-    '请问', '一下', '可以', '能不', '不能', '是不', '不是', '吗', '呢', '的', '了', '是', '和', '与', '有',
-    '哪些', '一个', '这个', '那个', '我们', '你们', '讲讲', '解释', '介绍', '告诉', '帮我',
-  ],
-);
+const WORD_LIKE = /[\p{L}\p{N}]/u;
+const STOP_WORDS = new Set([...mandarinStopwords, ...QUESTION_WORDS]);
 
+let jieba = null;
 let cache = { key: null, index: null };
+
+export function tokenize(text) {
+  jieba ??= Jieba.withDict(dict);
+  return jieba
+    .cutForSearch(String(text), true)
+    .map((word) => word.trim().toLowerCase())
+    .filter((word) => WORD_LIKE.test(word) && !STOP_WORDS.has(word));
+}
+
+const tokenizer = {
+  language: 'mandarin',
+  normalizationCache: new Map(),
+  tokenize: (raw) => tokenize(raw),
+};
 
 export function htmlToText(html) {
   return String(html)
@@ -30,16 +45,6 @@ export function htmlToText(html) {
     .replace(/[ \t]+/g, ' ')
     .replace(/\n\s*\n+/g, '\n')
     .trim();
-}
-
-export function tokenize(text) {
-  const lower = String(text).toLowerCase();
-  const tokens = lower.match(WORD) ?? [];
-  for (const run of lower.match(CJK_RUN) ?? []) {
-    if (run.length === 1) tokens.push(run);
-    for (let i = 0; i + 1 < run.length; i += 1) tokens.push(run.slice(i, i + 2));
-  }
-  return tokens;
 }
 
 function splitLong(text) {
@@ -71,7 +76,7 @@ function sectionsOf(html) {
     .filter((section) => section.text && section.heading !== '扩展阅读');
 }
 
-function buildIndex(db) {
+async function buildIndex(db) {
   const rows = db
     .prepare(
       `SELECT l.course_slug, l.slug, l.title, l.html, c.title AS course_title, c.level
@@ -79,69 +84,71 @@ function buildIndex(db) {
        WHERE c.status = 'open' ORDER BY c.position, l.position`,
     )
     .all();
-  const chunks = [];
+  const docs = [];
   for (const row of rows) {
     for (const section of sectionsOf(row.html)) {
       for (const text of splitLong(section.text)) {
-        const title = [row.title, section.heading].filter(Boolean).join(' ');
-        const tf = new Map();
-        const titleTokens = tokenize(title);
-        const tokens = [...tokenize(text), ...titleTokens];
-        for (const token of tokens) tf.set(token, (tf.get(token) ?? 0) + 1);
-        chunks.push({
-          course: { slug: row.course_slug, title: row.course_title, level: row.level },
-          lesson: { slug: row.slug, title: row.title },
-          heading: section.heading,
+        docs.push({
+          title: [row.title, section.heading].filter(Boolean).join(' '),
           text,
-          tf,
-          titleTerms: new Set(titleTokens),
-          length: tokens.length,
+          course: row.course_slug,
+          courseTitle: row.course_title,
+          level: row.level,
+          lesson: row.slug,
+          lessonTitle: row.title,
+          heading: section.heading,
         });
       }
     }
   }
-  const df = new Map();
-  for (const chunk of chunks) for (const token of chunk.tf.keys()) df.set(token, (df.get(token) ?? 0) + 1);
-  const avgLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0) / Math.max(chunks.length, 1);
-  return { chunks, df, avgLength };
+  const index = create({
+    schema: { title: 'string', text: 'string' },
+    components: { tokenizer },
+  });
+  await insertMultiple(index, docs);
+  return index;
 }
 
 function getIndex(db) {
   const key = getMeta(db, 'indexed_at');
-  if (cache.key !== key || !cache.index) cache = { key, index: buildIndex(db) };
+  if (cache.key !== key || !cache.index) {
+    const index = buildIndex(db);
+    cache = { key, index };
+    index.catch(() => {
+      if (cache.index === index) cache = { key: null, index: null };
+    });
+  }
   return cache.index;
 }
 
-export function retrieve(db, query, { limit = 5, course = null, lesson = null, perLesson = 2 } = {}) {
-  const { chunks, df, avgLength } = getIndex(db);
-  const all = [...new Set(tokenize(query))];
-  const kept = all.filter((term) => !QUERY_STOP.has(term));
-  const terms = kept.length ? kept : all;
-  if (!terms.length || !chunks.length) return [];
-  const total = chunks.length;
-  const scored = [];
-  for (const chunk of chunks) {
-    let score = 0;
-    for (const term of terms) {
-      const freq = chunk.tf.get(term);
-      if (!freq) continue;
-      const n = df.get(term);
-      const idf = Math.log(1 + (total - n + 0.5) / (n + 0.5));
-      score += (idf * freq * (K1 + 1)) / (freq + K1 * (1 - B + (B * chunk.length) / avgLength));
-      if (chunk.titleTerms.has(term)) score += idf;
-    }
-    if (score <= 0) continue;
-    if (course && chunk.course.slug === course) score *= lesson && chunk.lesson.slug === lesson ? 1.5 : 1.15;
-    scored.push({ chunk, score });
-  }
+export async function retrieve(db, query, { limit = 5, course = null, lesson = null, perLesson = 2 } = {}) {
+  const index = await getIndex(db);
+  const result = await search(index, {
+    term: String(query),
+    properties: ['title', 'text'],
+    boost: { title: 2 },
+    threshold: 1,
+    limit: CANDIDATES,
+  });
+  const scored = result.hits.map(({ document, score }) => {
+    let boosted = score;
+    if (course && document.course === course) boosted *= lesson && document.lesson === lesson ? 1.5 : 1.15;
+    return { document, score: boosted };
+  });
   scored.sort((a, b) => b.score - a.score);
   const picked = [];
   const perLessonCount = new Map();
-  for (const { chunk, score } of scored) {
-    const key = `${chunk.course.slug}/${chunk.lesson.slug}`;
+  for (const { document, score } of scored) {
+    const key = `${document.course}/${document.lesson}`;
     if ((perLessonCount.get(key) ?? 0) >= perLesson) continue;
     perLessonCount.set(key, (perLessonCount.get(key) ?? 0) + 1);
-    picked.push({ course: chunk.course, lesson: chunk.lesson, heading: chunk.heading, text: chunk.text, score });
+    picked.push({
+      course: { slug: document.course, title: document.courseTitle, level: document.level },
+      lesson: { slug: document.lesson, title: document.lessonTitle },
+      heading: document.heading,
+      text: document.text,
+      score,
+    });
     if (picked.length >= limit) break;
   }
   return picked;

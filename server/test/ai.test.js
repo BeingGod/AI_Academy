@@ -34,9 +34,10 @@ async function streamPost(ctx, client, url, body) {
 }
 
 describe('AI 检索', () => {
-  test('中文按二元组切分，英文按单词切分', () => {
-    assert.deepEqual(tokenize('Python 列表'), ['python', '列表']);
-    assert.deepEqual(tokenize('学习编程'), ['学习', '习编', '编程']);
+  test('jieba 分词：转小写、保留词频、去掉问句词和标点', () => {
+    assert.deepEqual(tokenize('什么是过拟合，怎么避免？'), ['拟合', '避免']);
+    assert.deepEqual(tokenize('用 Matplotlib 画散点图'), ['matplotlib', '画', '散点图']);
+    assert.deepEqual(tokenize('列表 列表'), ['列表', '列表']);
   });
 });
 
@@ -138,13 +139,13 @@ describe('AI 助教接口', () => {
     assert.equal((await admin.post('/api/ai/hint', { kind: 'challenge', course: 'web' })).status, 404);
   });
 
-  test('检索：限定章节时优先返回当前章节', () => {
-    const hits = retrieve(ctx.db, '列表', { course: 'py', lesson: 'hello' });
+  test('检索：限定章节时优先返回当前章节', async () => {
+    const hits = await retrieve(ctx.db, '列表', { course: 'py', lesson: 'hello' });
     assert.equal(hits[0].lesson.slug, 'hello');
   });
 
-  test('检索：不收录「扩展阅读」小节', () => {
-    const hits = retrieve(ctx.db, '延伸资料专用词甲乙丙');
+  test('检索：不收录「扩展阅读」小节', async () => {
+    const hits = await retrieve(ctx.db, '延伸资料专用词甲乙丙');
     assert.ok(hits.every((hit) => hit.heading !== '扩展阅读'));
   });
 });
