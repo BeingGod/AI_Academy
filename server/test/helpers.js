@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from '../src/app.js';
 import { hashPassword } from '../src/auth/password.js';
 import { loadConfig } from '../src/config.js';
-import { reindex } from '../src/content/indexer.js';
+import { createContentSync } from '../src/content/sync.js';
 import { openDatabase } from '../src/db.js';
 import { createUser } from '../src/users.js';
 
@@ -78,8 +78,9 @@ export async function startServer(overrides = {}) {
   delete config.mailer;
   delete config.llm;
   const db = openDatabase(config.dbPath);
-  reindex(db, config.contentDir);
-  const app = createApp({ db, config, mailer, llm });
+  const contentSync = createContentSync({ db, config, logger: { log() {}, error() {} }, debounceMs: 10 });
+  await contentSync.run();
+  const app = createApp({ db, config, mailer, llm, contentSync });
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;

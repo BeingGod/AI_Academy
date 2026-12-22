@@ -11,7 +11,6 @@ services:
     build:
       context: .
       target: api
-    image: ai_academy-api:latest
     restart: unless-stopped
     env_file:
       - path: .env
@@ -20,8 +19,11 @@ services:
       HOST: 0.0.0.0
       PORT: "3000"
       DB_PATH: data/app.db
-      CONTENT_DIR: content
+      CMS_URL: http://cms:8055
       TRUST_PROXY: uniquelocal
+    depends_on:
+      cms:
+        condition: service_started
     volumes:
       - ./data:/app/data
     read_only: true
@@ -31,14 +33,54 @@ services:
     security_opt: [no-new-privileges:true]
     logging: *logging
 
+  cms:
+    image: directus/directus:${CMS_IMAGE_TAG:-12.8.0}
+    restart: unless-stopped
+    env_file:
+      - path: .env.cms
+        required: true
+    environment:
+      DB_CLIENT: sqlite3
+      DB_FILENAME: /directus/database/data.db
+      STORAGE_LOCATIONS: local
+      STORAGE_LOCAL_ROOT: /directus/uploads
+      PUBLIC_URL: ${CMS_PUBLIC_URL:-http://workstation.beinggod.top:18080/cms}
+      DEFAULT_LANGUAGE: zh-CN
+      MCP_ENABLED: "false"
+      AI_ENABLED: "false"
+      WEBSOCKETS_ENABLED: "false"
+      RATE_LIMITER_ENABLED: "true"
+      RATE_LIMITER_STORE: memory
+      LOG_LEVEL: warn
+    volumes:
+      - ./data/cms/database:/directus/database
+      - ./data/cms/uploads:/directus/uploads
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /home/node:uid=1000,gid=1000,mode=700
+      - /directus/extensions:uid=1000,gid=1000,mode=700
+      - /directus/node_modules/.directus:uid=1000,gid=1000,mode=700
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8055/server/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 3s
+    logging: *logging
+
   web:
     build:
       context: .
       target: web
-    image: ai_academy-web:latest
     restart: unless-stopped
     depends_on:
       api:
+        condition: service_healthy
+      cms:
         condition: service_healthy
     ports:
       - "${AI_ACADEMY_PORT:-18080}:8080"

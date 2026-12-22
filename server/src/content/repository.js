@@ -195,7 +195,7 @@ function escapeLike(value) {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
-export function indexStatus(db) {
+export function indexStatus(db, source = 'dir') {
   const counts = db
     .prepare(
       `SELECT (SELECT COUNT(*) FROM courses) AS courses, (SELECT COUNT(*) FROM lessons) AS lessons,
@@ -203,5 +203,11 @@ export function indexStatus(db) {
     )
     .get();
   const indexedAt = getMeta(db, 'indexed_at');
-  return { ...counts, indexedAt: indexedAt ? Number(indexedAt) : null };
+  let lastError = null;
+  try {
+    lastError = JSON.parse(getMeta(db, 'index_error') || 'null');
+  } catch {
+    lastError = null;
+  }
+  return { ...counts, indexedAt: indexedAt ? Number(indexedAt) : null, source, lastError };
 }

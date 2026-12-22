@@ -17,8 +17,15 @@
 
 - 项目里不得出现原所属学校的中英文名称或缩写。
 
+## 教程内容
+
+- 教程、题库和编程挑战存放在内容管理系统 Directus（`/cms/admin`）中，不要再把教程文件提交到仓库或打进镜像。
+- 内容结构（集合、字段、权限、Flow）只改 `server/src/cms/schema.js` 和 `server/scripts/cms-setup.js`，由 `deploy/deploy.sh` 同步到 Directus；不要只在 Directus 后台手工修改结构。
+- Directus 的密钥和管理员账号在 `.env.cms`，网站后端的只读令牌和 Webhook 密钥在 `.env`，都不得提交或打印到输出中。
+- 用 Directus 管理员令牌修改线上内容之前，先征得用户同意。
+
 ## 提交与验证
 
 - 代码推送到 GitHub `git@github.com:BeingGod/AI_Academy.git`。旧的 shuishan GitLab 仓库已废弃，不再推送。
-- 提交前执行 `npm test`。改了教程内容的话，先执行 `npm run build`，再执行 `npm run check:content <关卡 slug>`。
+- 提交前执行 `npm test`。教程有改动时，先执行 `npm run build`，再执行 `npm run check:content <关卡 slug>`（从 Directus 读取；`--dir <目录>` 校验本地目录）。
 - 需求、设计和内容格式见 [docs/SPEC.md](docs/SPEC.md)，闯关路线见 [docs/LEARNING-PATH.md](docs/LEARNING-PATH.md)。

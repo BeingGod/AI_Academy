@@ -13,14 +13,13 @@ import {
 } from '../auth/validation.js';
 import { indexStatus } from '../content/repository.js';
 import { levelStats } from '../game.js';
-import { reindex } from '../content/indexer.js';
 import { createUser, findUserById } from '../users.js';
 
 function adminUser(row) {
   return { ...publicUser(row), lockedUntil: row.locked_until && row.locked_until > Date.now() ? row.locked_until : null };
 }
 
-export function adminRouter(db, config) {
+export function adminRouter(db, contentSync) {
   const router = Router();
 
   router.get('/users', (req, res) => {
@@ -76,16 +75,17 @@ export function adminRouter(db, config) {
   });
 
   router.get('/index', (req, res) => {
-    res.json({ index: indexStatus(db) });
+    res.json({ index: indexStatus(db, contentSync.source) });
   });
 
-  router.post('/reindex', (req, res) => {
+  router.post('/reindex', async (req, res) => {
+    let result;
     try {
-      const result = reindex(db, config.contentDir);
-      res.json({ result, index: indexStatus(db) });
+      result = await contentSync.run();
     } catch (error) {
       throw new HttpError(422, 'REINDEX_FAILED', `重建索引失败：${error.message}`);
     }
+    res.json({ result, index: indexStatus(db, contentSync.source) });
   });
 
   return router;

@@ -1,13 +1,10 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
-import matter from 'gray-matter';
 import { setMeta, transaction } from '../db.js';
 import { renderChallenge, renderInline, renderLesson, renderMarkdown } from './markdown.js';
+import { readContent } from './sources.js';
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 const QID_RE = /^[a-z0-9][a-z0-9-]*$/;
-const LESSON_FILE_RE = /^(\d+)-([a-z0-9][a-z0-9-]*)\.md$/;
 const RUNNERS = new Set(['html', 'python']);
 export const RESERVED_LESSON_SLUGS = new Set(['quiz', 'challenge', 'skip-test']);
 const DEFAULT_CHALLENGE_TIMEOUT_S = 20;
@@ -22,28 +19,24 @@ function requireString(value, label) {
 }
 
 function positiveInt(value, fallback, label) {
-  if (value === undefined) return fallback;
+  if (value === undefined || value === null) return fallback;
   if (!Number.isInteger(value) || value < 1) throw new Error(`${label} 必须是正整数`);
   return value;
 }
 
-function loadLessons(dir, slug) {
-  const files = fs
-    .readdirSync(dir)
-    .filter((file) => LESSON_FILE_RE.test(file))
-    .sort((a, b) => Number(a.match(LESSON_FILE_RE)[1]) - Number(b.match(LESSON_FILE_RE)[1]));
-  if (files.length === 0) throw new Error(`关卡 ${slug} 没有章节文件`);
-
+function buildLessons(rawLessons, slug) {
+  if (rawLessons.length === 0) throw new Error(`关卡 ${slug} 没有章节`);
   const seen = new Set();
-  return files.map((file, position) => {
-    const lessonSlug = file.match(LESSON_FILE_RE)[2];
-    if (RESERVED_LESSON_SLUGS.has(lessonSlug)) throw new Error(`${slug}/${file}：章节 slug「${lessonSlug}」是保留字`);
+  return rawLessons.map((raw, position) => {
+    const label = raw.source ?? `${slug} 第 ${position + 1} 章`;
+    const lessonSlug = requireString(raw.slug, `${label} 的 slug`);
+    if (!SLUG_RE.test(lessonSlug)) throw new Error(`${label}：章节 slug 不合法：${lessonSlug}`);
+    if (RESERVED_LESSON_SLUGS.has(lessonSlug)) throw new Error(`${label}：章节 slug「${lessonSlug}」是保留字`);
     if (seen.has(lessonSlug)) throw new Error(`关卡 ${slug} 中章节 slug 重复：${lessonSlug}`);
     seen.add(lessonSlug);
-    const raw = fs.readFileSync(path.join(dir, file), 'utf8');
-    const { data, content } = matter(raw);
-    const title = requireString(data.title, `${slug}/${file} 的 title`);
-    const rendered = renderLesson(content, { course: slug, lesson: lessonSlug });
+    const title = requireString(raw.title, `${label} 的 title`);
+    const body = typeof raw.body === 'string' ? raw.body : '';
+    const rendered = renderLesson(body, { course: slug, lesson: lessonSlug });
     return {
       slug: lessonSlug,
       title,
@@ -51,14 +44,15 @@ function loadLessons(dir, slug) {
       html: rendered.html,
       text: `${title} ${rendered.text}`,
       examples: rendered.examples,
-      sourcePath: `${slug}/${file}`,
-      sourceHash: sha256(raw),
+      sourcePath: label,
+      sourceHash: sha256(`${title}\n${body}`),
     };
   });
 }
 
 function normalizeAnswer(question, label) {
   const count = question.options.length;
+  if (question.type === 'single' && Array.isArray(question.answer)) throw new Error(`${label} 是单选题，必须恰好有 1 个正确选项`);
   const raw = question.type === 'multi' ? question.answer : [question.answer];
   if (!Array.isArray(raw) || raw.length === 0) throw new Error(`${label} 的 answer 不合法`);
   const answer = [...new Set(raw)].sort((a, b) => a - b);
@@ -68,17 +62,13 @@ function normalizeAnswer(question, label) {
   return answer;
 }
 
-function loadQuestions(dir, slug, lessonSlugs) {
-  const file = path.join(dir, 'quiz.json');
-  if (!fs.existsSync(file)) return [];
-  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (!Array.isArray(data.questions)) throw new Error(`${slug}/quiz.json 缺少 questions 数组`);
+function buildQuestions(rawQuestions, slug, lessonSlugs) {
   const seen = new Set();
-  return data.questions.map((item, position) => {
-    const label = `${slug}/quiz.json 第 ${position + 1} 题`;
+  return rawQuestions.map((item, position) => {
+    const label = item.label ?? `关卡 ${slug} 第 ${position + 1} 题`;
     const qid = requireString(item.id, `${label} 的 id`);
     if (!QID_RE.test(qid)) throw new Error(`${label} 的 id 不合法：${qid}`);
-    if (seen.has(qid)) throw new Error(`${slug}/quiz.json 中题目 id 重复：${qid}`);
+    if (seen.has(qid)) throw new Error(`关卡 ${slug} 中题目 id 重复：${qid}`);
     seen.add(qid);
     const type = item.type ?? 'single';
     if (type !== 'single' && type !== 'multi') throw new Error(`${label} 的 type 只能是 single 或 multi`);
@@ -100,30 +90,29 @@ function loadQuestions(dir, slug, lessonSlugs) {
   });
 }
 
-function loadChallenge(dir, slug) {
-  const file = path.join(dir, 'challenge.md');
-  if (!fs.existsSync(file)) return null;
-  const { data, content } = matter(fs.readFileSync(file, 'utf8'));
-  const rendered = renderChallenge(content);
+function buildChallenge(raw, slug) {
+  if (!raw) return null;
+  const label = raw.label ?? `关卡 ${slug} 的编程挑战`;
+  const rendered = renderChallenge(typeof raw.body === 'string' ? raw.body : '');
+  const parts = {};
   for (const part of ['starter', 'test', 'solution']) {
-    if (typeof rendered[part] !== 'string') throw new Error(`${slug}/challenge.md 缺少 \`\`\`python ${part} 代码块`);
+    const value = typeof raw[part] === 'string' && raw[part].trim() ? raw[part].replace(/\n+$/, '') : rendered[part];
+    if (typeof value !== 'string') throw new Error(`${label} 缺少 ${part} 代码`);
+    parts[part] = value;
   }
   return {
-    title: requireString(data.title, `${slug}/challenge.md 的 title`),
+    title: requireString(raw.title, `${label} 的 title`),
     html: rendered.html,
-    starter: rendered.starter,
-    test: rendered.test,
-    solution: rendered.solution,
-    timeoutMs: positiveInt(data.timeout, DEFAULT_CHALLENGE_TIMEOUT_S, `${slug}/challenge.md 的 timeout`) * 1000,
+    ...parts,
+    timeoutMs: positiveInt(raw.timeout, DEFAULT_CHALLENGE_TIMEOUT_S, `${label} 的 timeout`) * 1000,
   };
 }
 
-export function loadContent(contentDir) {
-  const manifest = JSON.parse(fs.readFileSync(path.join(contentDir, 'courses.json'), 'utf8'));
+export function buildCourses(raw) {
   const courses = [];
   const seen = new Set();
 
-  for (const stage of manifest.stages ?? []) {
+  for (const stage of raw.stages ?? []) {
     const stageName = requireString(stage.name, '阶段名称');
     for (const level of stage.levels ?? []) {
       const slug = requireString(level.slug, '关卡 slug');
@@ -138,10 +127,9 @@ export function loadContent(contentDir) {
         throw new Error(`关卡 ${slug} 的 outline 必须是字符串数组`);
       }
 
-      const dir = path.join(contentDir, slug);
-      const lessons = comingSoon ? [] : loadLessons(dir, slug);
-      const questions = comingSoon ? [] : loadQuestions(dir, slug, new Set(lessons.map((lesson) => lesson.slug)));
-      const challenge = comingSoon ? null : loadChallenge(dir, slug);
+      const lessons = comingSoon ? [] : buildLessons(level.lessons ?? [], slug);
+      const questions = comingSoon ? [] : buildQuestions(level.questions ?? [], slug, new Set(lessons.map((lesson) => lesson.slug)));
+      const challenge = comingSoon ? null : buildChallenge(level.challenge, slug);
       const quizSize = positiveInt(level.quiz?.size, 10, `关卡 ${slug} 的 quiz.size`);
       const quizPass = positiveInt(level.quiz?.pass, 8, `关卡 ${slug} 的 quiz.pass`);
       if (quizPass > quizSize) throw new Error(`关卡 ${slug} 的及格题数不能大于抽题数`);
@@ -172,13 +160,17 @@ export function loadContent(contentDir) {
       });
     }
   }
-  if (courses.length === 0) throw new Error('courses.json 中没有任何关卡');
+  if (courses.length === 0) throw new Error('没有任何关卡');
   return courses;
 }
 
-export function reindex(db, contentDir) {
+export async function loadContent(config) {
+  return buildCourses(await readContent(config));
+}
+
+export async function reindex(db, config) {
   const startedAt = performance.now();
-  const courses = loadContent(contentDir);
+  const courses = await loadContent(config);
   const indexedAt = Date.now();
   let lessonCount = 0;
   let questionCount = 0;

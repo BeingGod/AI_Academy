@@ -30,7 +30,7 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 <rect x="20" y="542" width="160" height="140" rx="12" fill="#056de8"/>
 </g>
 <g text-anchor="middle">
-<text class="ln" x="100" y="146">① 内容发布</text><text class="ln2" x="100" y="168">Markdown → 数据库</text>
+<text class="ln" x="100" y="146">① 内容发布</text><text class="ln2" x="100" y="168">CMS → 站内索引</text>
 <text class="ln" x="100" y="300">② 登录鉴权</text><text class="ln2" x="100" y="322">JWT · HttpOnly Cookie</text>
 <text class="ln" x="100" y="454">③ AI 课程问答</text><text class="ln2" x="100" y="476">RAG + Codex Agent</text>
 <text class="ln" x="100" y="608">④ 在线运行</text><text class="ln2" x="100" y="630">与编程挑战</text>
@@ -73,9 +73,9 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 </g>
 
 <g text-anchor="middle">
-<text class="t" x="267" y="130">编写教程</text><text class="s" x="267" y="152">content/*.md</text><text class="s" x="267" y="170">quiz.json</text><text class="s" x="267" y="188">challenge.md</text>
-<text class="t" x="435" y="130">构建镜像</text><text class="s" x="435" y="152">content/ 打入</text><text class="s" x="435" y="170">api 镜像</text><text class="s" x="435" y="188">只读，随版本发布</text>
-<text class="t" x="603" y="130">建索引</text><text class="s" x="603" y="152">启动时自动执行</text><text class="s" x="603" y="170">或管理员手动重建</text><text class="s" x="603" y="188">Markdown → HTML</text>
+<text class="t" x="267" y="130">编写教程</text><text class="s" x="267" y="152">Directus 后台</text><text class="s" x="267" y="170">/cms/admin</text><text class="s" x="267" y="188">章节 · 题目 · 挑战</text>
+<text class="t" x="435" y="130">保存触发</text><text class="s" x="435" y="152">Directus Flow</text><text class="s" x="435" y="170">调用 api webhook</text><text class="s" x="435" y="188">防抖 3 秒合并</text>
+<text class="t" x="603" y="130">建索引</text><text class="s" x="603" y="152">从 CMS 读取全部教程</text><text class="s" x="603" y="170">启动 / 变更 / 手动</text><text class="s" x="603" y="188">Markdown → HTML</text>
 <text class="t" x="771" y="130">单事务写库</text><text class="s" x="771" y="152">替换课程/章节/题目</text><text class="s" x="771" y="170">重建 FTS5 全文索引</text><text class="s" x="771" y="188">失败回滚旧索引</text>
 <text class="t" x="939" y="130">API 提供</text><text class="s" x="939" y="152">/api/courses/…</text><text class="s" x="939" y="170">/api/search</text><text class="s" x="939" y="188">RAG 索引随之刷新</text>
 <text class="t" x="1107" y="130">前端渲染</text><text class="s" x="1107" y="152">章节正文 + 目录</text><text class="s" x="1107" y="170">「尝试一下」链接</text><text class="s" x="1107" y="188">章末练习</text>
@@ -107,6 +107,6 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 <rect class="br" x="60" y="708" width="28" height="16" rx="4"/><text class="s" x="96" y="721">浏览器</text>
 <rect class="ng" x="160" y="708" width="28" height="16" rx="4"/><text class="s" x="196" y="721">nginx（web 容器）</text>
 <rect class="ap" x="330" y="708" width="28" height="16" rx="4"/><text class="s" x="366" y="721">api 容器</text>
-<rect class="bd" x="440" y="708" width="28" height="16" rx="4"/><text class="s" x="476" y="721">开发 / 构建阶段</text>
+<rect class="bd" x="440" y="708" width="28" height="16" rx="4"/><text class="s" x="476" y="721">cms 容器（Directus）</text>
 </g>
 </svg>

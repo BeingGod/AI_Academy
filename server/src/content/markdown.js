@@ -93,6 +93,22 @@ export function renderChallenge(source) {
   return { html: md.renderer.render(kept, md.options, env), ...parts };
 }
 
+// 把挑战 Markdown 拆成题面与 starter/test/solution 三段代码（用于导入内容管理系统）
+export function splitChallenge(source) {
+  const lines = source.split('\n');
+  const parts = {};
+  const drop = new Set();
+  for (const token of md.parse(source, emptyEnv())) {
+    if (token.type !== 'fence' || !token.map) continue;
+    const part = token.info.trim().split(/\s+/)[1];
+    if (!CHALLENGE_PARTS.has(part)) continue;
+    parts[part] = token.content.replace(/\n$/, '');
+    for (let i = token.map[0]; i < token.map[1]; i += 1) drop.add(i);
+  }
+  const body = lines.filter((_, i) => !drop.has(i)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return { body, ...parts };
+}
+
 export function renderLesson(source, { course, lesson }) {
   const env = { lesson: { course, lesson, examples: [] } };
   const tokens = md.parse(source, env);

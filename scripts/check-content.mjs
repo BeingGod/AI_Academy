@@ -1,14 +1,27 @@
 // 校验正式内容：在 Node 版 Pyodide 中运行全部 Python 实例与编程挑战。
-// 用法：npm run check:content [-- 关卡slug ...]
+// 用法：npm run check:content [-- 关卡slug ...]            从内容管理系统读取（.env 中的 CMS_URL、CMS_TOKEN）
+//       npm run check:content -- --dir <教程目录> [关卡slug ...]   从本地目录读取（courses.json + 各关目录）
 // 前置：npm run build（或 node web/scripts/copy-pyodide.js）已把 Pyodide 及扩展包复制到 web/public/pyodide。
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPyodide } from 'pyodide';
 import { loadContent } from '../server/src/content/indexer.js';
+import { loadConfig } from '../server/src/config.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const only = new Set(process.argv.slice(2));
-const courses = loadContent(path.join(ROOT, 'content')).filter((course) => course.status === 'open' && (!only.size || only.has(course.slug)));
+const args = process.argv.slice(2);
+const dirIndex = args.indexOf('--dir');
+const config = loadConfig();
+if (dirIndex >= 0) {
+  config.cms.url = '';
+  config.contentDir = path.resolve(args[dirIndex + 1] ?? '');
+  args.splice(dirIndex, 2);
+} else if (!config.cms.url) {
+  console.error('请在 .env 中设置 CMS_URL 和 CMS_TOKEN，或用 --dir 指定本地教程目录');
+  process.exit(2);
+}
+const only = new Set(args);
+const courses = (await loadContent(config)).filter((course) => course.status === 'open' && (!only.size || only.has(course.slug)));
 
 const PYODIDE_PUBLIC = path.join(ROOT, 'web', 'public', 'pyodide');
 const pyodide = await loadPyodide({

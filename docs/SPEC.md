@@ -1,7 +1,7 @@
 # 智学 AI · 项目规格（SPEC）
 
-> 状态：v1.1（2026-12-19），已确认。
-> 变更记录：v0.2 Express + EJS 服务端渲染 → v0.3 前后端分离 → v0.4 增加 SQLite 数据库（用户鉴权、教程索引）、学习进度/收藏、管理后台、公网部署 → v0.5 改为 Docker 部署 → v0.6 开放注册（邮箱验证码）→ v0.7 学习内容改为 Python / 数据处理 / 机器学习 / 深度学习 / 大模型 / Agent 的 8 关闯关路线，界面改为知乎风格蓝色主题 → v0.8 上线第 4 关（机器学习的数学）和第 5 关（机器学习）→ v0.9 上线第 6 关（深度学习）→ v1.0 上线第 7 关（大模型）和第 8 关（Agent），8 关全部开放 → v1.1 增加 AI 助教（OpenAI Codex Agent，模型为 DeepSeek；课程问答用 Orama + jieba 检索），代码托管改为 GitHub。
+> 状态：v1.2（2026-12-22），已确认。
+> 变更记录：v0.2 Express + EJS 服务端渲染 → v0.3 前后端分离 → v0.4 增加 SQLite 数据库（用户鉴权、教程索引）、学习进度/收藏、管理后台、公网部署 → v0.5 改为 Docker 部署 → v0.6 开放注册（邮箱验证码）→ v0.7 学习内容改为 Python / 数据处理 / 机器学习 / 深度学习 / 大模型 / Agent 的 8 关闯关路线，界面改为知乎风格蓝色主题 → v0.8 上线第 4 关（机器学习的数学）和第 5 关（机器学习）→ v0.9 上线第 6 关（深度学习）→ v1.0 上线第 7 关（大模型）和第 8 关（Agent），8 关全部开放 → v1.1 增加 AI 助教（OpenAI Codex Agent，模型为 DeepSeek；课程问答用 Orama + jieba 检索），代码托管改为 GitHub → v1.2 教程改由内容管理系统 Directus 管理，不再放在代码仓库和镜像中。
 > 参考对象：菜鸟教程（runoob.com）。闯关路线的详细设计见 [LEARNING-PATH.md](LEARNING-PATH.md)。
 
 ## 1. 目标与范围
@@ -29,13 +29,14 @@
 | 注册 | 完全开放注册，无需邀请码；必须填写邮箱并通过邮箱验证码验证，注册后自动登录 | — |
 | 登录 / 退出 / 修改密码 | 用户名 + 密码登录；管理员也可在后台直接创建账号 | — |
 | 学习进度 / 收藏 | 章节「标记为已学完」、收藏；个人中心显示等级、徽章、各关进度与收藏 | 是 |
-| 管理后台 | 用户管理；重建教程索引；各关通过率与题目正确率统计 | 管理员 |
+| 管理后台 | 用户管理；教程索引状态与手动重建；各关通过率与题目正确率统计 | 管理员 |
+| 教程管理 | 内容管理系统 Directus（`/cms/admin`）：编辑阶段、关卡、章节、题库和编程挑战，章节可存为草稿，保存后网站几秒内自动更新 | Directus 管理员 / 教程编辑 |
 | 404 页 / 响应式 | 友好的 404；手机端目录折叠为抽屉菜单 | 否 |
 
 ### 1.2 不做
 
-找回密码（由管理员重置）、用邮箱登录、笔记/评论、排行榜、服务端执行用户代码、在网页上编辑教程内容、HTTPS。
-教程内容由开发者编辑 Markdown / JSON 文件维护，部署时自动重建索引。
+找回密码（由管理员重置）、用邮箱登录、笔记/评论、排行榜、服务端执行用户代码、HTTPS。
+教程内容在内容管理系统 Directus 中维护，保存后自动重建网站索引（见第 8 节）。
 
 ## 2. 内容
 
@@ -53,13 +54,17 @@
 
 ```
 浏览器 ──► 宿主机 :18080 ──► web 容器（nginx :8080）──┬─ /       → Vue SPA 静态文件（构建时打入镜像）
-                                                        └─ /api/*  → api 容器 :3000（Express 5，仅 compose 内网可达）
-                                                                       ├─ SQLite /app/data/app.db（绑定挂载宿主机 ~/AI_Academy/data）
-                                                                       └─ /app/content/*.md（构建时打入镜像）
+                                                        ├─ /api/*  → api 容器 :3000（Express 5，仅 compose 内网可达）
+                                                        │              ├─ SQLite /app/data/app.db（绑定挂载宿主机 ~/AI_Academy/data）
+                                                        │              └─ 读取教程 → cms 容器 :8055（只读令牌）
+                                                        └─ /cms/*  → cms 容器 :8055（Directus 12，教程管理后台与 API）
+                                                                       ├─ SQLite /directus/database/data.db（宿主机 data/cms/database）
+                                                                       └─ 内容变更 → Flow → api /api/cms/webhook → 重建索引
 在线运行：iframe 沙箱 / Pyodide Web Worker，全部在浏览器内执行
 ```
 
-- **server**：REST API。启动时及管理员触发时把 `content/` 建索引写入数据库；所有教程查询、搜索都走数据库。不渲染页面、不执行用户代码。
+- **server**：REST API。启动时、Directus 内容变更时及管理员触发时，从内容管理系统读取教程，建索引写入数据库；所有教程查询、搜索都走数据库。不渲染页面、不执行用户代码。
+- **cms**：Directus 内容管理系统，只负责保存和编辑教程原始内容；网站访问不依赖它，它停机时网站继续使用最近一次的索引。
 - **web**：负责全部页面、路由、交互和在线运行；只通过 `/api` 获取数据。
 - 前端与 API 同源（开发时 Vite 代理、部署时 nginx 反向代理），因此不启用 CORS，Cookie 无需跨域。
 
@@ -72,20 +77,20 @@
 | `users` | `id`、`username`（唯一，不区分大小写）、`display_name`、`password_hash`、`role`（user/admin）、`status`（active/disabled）、`failed_logins`、`locked_until`、`created_at`、`last_login_at`、`email`（可空，非空时唯一，不区分大小写）、`registered_via`（admin/self）、`token_version`（令牌版本，加 1 即让该用户已签发的 JWT 全部失效） | 用户 |
 | `email_codes` | `id`、`email`、`purpose`、`code_hash`、`ip`、`created_at`、`expires_at`、`attempts`、`consumed_at` | 邮箱验证码（只存哈希，超过 1 天的记录定时清理） |
 | `revoked_tokens` | `jti`、`expires_at` | 已退出登录的 JWT（到期后定时清理） |
-| `courses` | `slug`、`title`、`category`（阶段名）、`stage_summary`、`level`（关卡序号）、`icon`、`color`、`summary`、`badge`、`runner`、`status`（open/soon）、`outline`（JSON）、`quiz_size`、`quiz_pass`、`position` | 关卡（来自 `content/courses.json`） |
-| `lessons` | `id`、`course_slug`、`slug`、`title`、`position`、`html`、`text`、`examples`（JSON）、`source_path`、`source_hash`、`indexed_at` | 章节（来自 Markdown） |
+| `courses` | `slug`、`title`、`category`（阶段名）、`stage_summary`、`level`（关卡序号）、`icon`、`color`、`summary`、`badge`、`runner`、`status`（open/soon）、`outline`（JSON）、`quiz_size`、`quiz_pass`、`position` | 关卡（来自内容管理系统的阶段与关卡） |
+| `lessons` | `id`、`course_slug`、`slug`、`title`、`position`、`html`、`text`、`examples`（JSON）、`source_path`、`source_hash`、`indexed_at` | 章节（来自内容管理系统中已发布的章节；`source_path` 记来源，如 `cms:lessons/12`） |
 | `lessons_fts` | FTS5 虚拟表（`title`、`text`，`trigram` 分词） | 全文检索 |
 | `progress` | `user_id`、`course_slug`、`lesson_slug`、`completed_at` | 学习进度 |
 | `bookmarks` | `user_id`、`course_slug`、`lesson_slug`、`created_at` | 收藏 |
-| `questions` | `course_slug`、`qid`、`lesson_slug`（空 = 闯关题库，非空 = 章末练习）、`position`、`type`（single/multi）、`question_html`、`options`（JSON）、`answer`（JSON）、`explanation_html` | 题目（来自 `quiz.json`） |
-| `challenges` | `course_slug`、`title`、`html`、`starter`、`test`、`solution`、`timeout_ms` | 编程挑战（来自 `challenge.md`，`solution` 不对外提供） |
+| `questions` | `course_slug`、`qid`、`lesson_slug`（空 = 闯关题库，非空 = 章末练习）、`position`、`type`（single/multi）、`question_html`、`options`（JSON）、`answer`（JSON）、`explanation_html` | 题目（来自内容管理系统的题目） |
+| `challenges` | `course_slug`、`title`、`html`、`starter`、`test`、`solution`、`timeout_ms` | 编程挑战（来自关卡的编程挑战字段，`solution` 不对外提供） |
 | `quiz_attempts` | `id`、`user_id`、`course_slug`、`kind`（level/skip）、`questions`（JSON）、`started_at`、`expires_at`、`submitted_at`、`score`、`total`、`passed` | 测验记录 |
 | `practice_solved` | `user_id`、`course_slug`、`qid`、`solved_at` | 已答对的章末练习 |
 | `challenge_passes` | `user_id`、`course_slug`、`code`、`passed_at`、`updated_at` | 编程挑战通过记录 |
 | `ai_requests` | `id`、`user_id`、`kind`（hint/ask）、`status`（pending/ok/failed/aborted）、`prompt_tokens`、`completion_tokens`、`created_at`、`finished_at` | AI 调用记录，用于每日限额与用量统计（不保存提问内容） |
 | `meta` | `key`、`value` | 迁移版本、最后索引时间等 |
 
-- **建索引**：在一个事务内扫描 `content/`，渲染 Markdown、提取纯文本与实例，整体替换 `courses`/`lessons`/`questions`/`challenges` 并重建 `lessons_fts`；返回教程数、章节数、耗时。失败时回滚，旧索引保持可用。
+- **建索引**：从内容管理系统读取全部内容（开发时也可读取本地目录，见第 8 节），校验后渲染 Markdown、提取纯文本与实例，在一个事务内整体替换 `courses`/`lessons`/`questions`/`challenges` 并重建 `lessons_fts`；返回教程数、章节数、耗时。失败时回滚，旧索引保持可用。
 - **搜索**：关键词 ≥ 3 个字符用 FTS5 短语匹配；1–2 个字符（如「表格」）用 `LIKE` 匹配；标题命中优先；摘要中关键词用 `<mark>` 高亮（服务端先转义 HTML 再插入标记）。
 - 进度、收藏、练习、测验与挑战记录按 slug / 题目 id 关联，重建索引不会丢失用户数据。
 - 解锁状态、经验值和等级不单独存表，每次由上述记录推导，规则调整后自动生效。
@@ -148,8 +153,9 @@
 | `GET /api/admin/users` | 用户列表 | 管理员 |
 | `POST /api/admin/users` | 创建用户 | 管理员 |
 | `PATCH /api/admin/users/:id` | 改显示名、角色、状态，或重置密码 | 管理员 |
-| `GET /api/admin/index` | 索引状态（教程数、章节数、最后索引时间） | 管理员 |
-| `POST /api/admin/reindex` | 重建教程索引 | 管理员 |
+| `GET /api/admin/index` | 索引状态（教程数、章节数、最后索引时间、教程来源、最近一次失败原因） | 管理员 |
+| `POST /api/admin/reindex` | 立即从内容管理系统重建教程索引 | 管理员 |
+| `POST /api/cms/webhook` | Directus 通知内容变更（校验 `X-CMS-Secret`，防抖 3 秒后重建索引）；nginx 对外返回 404，只在 compose 内网可达 | 内网 |
 | `GET /api/admin/stats` | 各关测验人次与通过率、挑战通过人数、题目正确率 | 管理员 |
 
 **AI 接口**（2026-12-19 新增）：
@@ -184,44 +190,38 @@ Vue Router history 模式；未登录访问需登录的页面跳转登录页并�
 
 **界面风格**（2026-11-14 确认）：参考知乎，白色卡片 + 浅灰背景，主色蓝 `#056de8`，圆角、细边框、克制的阴影；不使用 UI 组件库。
 
-## 8. 内容格式
+## 8. 内容管理（Directus）
 
-```
-content/
-  courses.json              # 阶段与关卡：顺序、图标、颜色、简介、称号、运行方式、测验规则、即将开放的大纲
-  python-basics/
-    01-intro.md             # 文件名前缀决定章节顺序，slug 取去掉前缀的部分
-    02-variables.md
-    quiz.json               # 题库：章末练习 + 闯关题
-    challenge.md            # 编程挑战
-  ...
-```
+教程内容不放在代码仓库和镜像中，而是存放在内容管理系统 Directus（`cms` 容器，SQLite 数据库与上传文件在宿主机 `data/cms/`），通过 `/cms/admin` 后台编辑。内容结构定义在 `server/src/cms/schema.js`，`deploy/deploy.sh` 每次部署后运行 `server/scripts/cms-setup.js`，按定义创建或更新集合、字段、关联、权限与 Flow（可重复执行）。
 
-`courses.json` 结构：`{ "stages": [ { "name", "summary", "levels": [ { "slug", "title", "icon", "color", "summary", "badge", "runner", "quiz": { "size", "pass" }, "comingSoon", "outline" } ] } ] }`。`quiz` 缺省为抽 10 题、答对 8 题通过；`comingSoon: true` 的关卡只需 `outline`，不需要内容目录。
+| 集合 | 主要字段 | 说明 |
+|---|---|---|
+| `stages` 阶段 | 名称、简介 | 学习地图上的阶段，拖动排序 |
+| `courses` 关卡 | 所属阶段、标识（slug）、名称、图标文字、主题色、简介、通关称号、实例运行方式（`python` / `html`）、即将开放、大纲；「关底测验」组：每次抽题数（默认 10）、及格题数（默认 8）；「编程挑战」组：标题、时限（秒，默认 20）、题面、起始代码、测试代码、参考答案 | 同一阶段内拖动排序，关卡序号按阶段顺序依次编号；即将开放的关卡只需大纲；填写挑战标题即启用编程挑战 |
+| `lessons` 章节 | 所属关卡、状态（已发布 / 草稿）、标识（slug）、标题、正文（Markdown） | 在关卡内拖动排序；草稿不发布 |
+| `questions` 题目 | 所属关卡、题目编号、所属章节（可空）、题型（单选 / 多选）、题干、选项（每项文字 + 是否正确答案）、解析 | 选了章节的是该章的章末练习，留空的进入闯关题库；草稿章节的练习一并不发布 |
 
-章节 Markdown 带 front matter：
+内容规则（建索引时校验，不通过则保留旧索引并在网站管理后台显示原因）：
 
-~~~markdown
----
-title: 字典与集合
----
-正文……
+- 正文中代码块语言后加 `try` 即为「实例」，渲染时附加「尝试一下 »」按钮；实例中含「预期报错」字样时，表示该实例故意演示报错。`python` 实例用 Pyodide 运行，展示 `print` 输出、报错信息和 Matplotlib 图像；不支持 `input()`。
+- 关卡与章节的 slug 只能用小写字母、数字和连字符；章节 slug 在关卡内唯一，且不能使用 `quiz`、`challenge`、`skip-test`（与路由冲突）。
+- 题目编号在关卡内唯一；每题 2–6 个选项，单选题恰好 1 个正确选项；题干、选项、解析支持 Markdown。闯关题库数量不得少于每次抽题数，及格题数不得大于抽题数。
+- 编程挑战的测试代码在学员代码之后、同一命名空间中运行，用 `assert` 加中文提示判定；参考答案只用于内容校验，不发给学员。
+- 图片：在编辑器中上传到 Directus 文件库后插入，地址形如 `/cms/assets/<文件 id>`，任何人可读。
 
-```python try
-print("hello")
-```
-~~~
+**发布流程**：编辑保存后，Directus Flow「教程变更后重建网站索引」调用 `http://api:3000/api/cms/webhook`（请求头带 `X-CMS-Secret`）；API 防抖 3 秒后用只读令牌 `CMS_TOKEN` 读取全部内容，校验、渲染后在一个事务内替换索引。同一时间只运行一次重建，运行中收到的通知合并为结束后的下一次。API 启动时也会重建一次，Directus 未就绪时每 15 秒重试。网站管理后台显示索引状态和最近一次失败原因，并可「立即重建索引」。
 
-- 代码块语言后加 `try` 即为「实例」，渲染时附加「尝试一下 »」按钮。实例中含「预期报错」字样时，表示该实例故意演示报错。
-- `python` 实例用 Pyodide 运行，展示 `print` 输出、报错信息和 Matplotlib 图像；不支持 `input()`。
+**账号与权限**：
 
-`quiz.json`：`{ "questions": [ { "id", "lesson"?, "type"?: "single" | "multi", "question", "options": [2–6 项], "answer", "explanation" } ] }`。带 `lesson`（章节 slug）的是该章的章末练习，不带的进入闯关题库；单选题 `answer` 是选项下标，多选题是下标数组；题干、选项、解析支持 Markdown。闯关题库数量不得少于抽题数。
+- Directus 管理员：首次部署时自动生成，邮箱与密码在 `.env.cms`（`ADMIN_EMAIL`、`ADMIN_PASSWORD`，登录后可在 Directus 中修改）；部署脚本用 `ADMIN_TOKEN` 维护内容结构。
+- 教程编辑：角色「教程编辑」，可增删改四个内容集合和文件库，不能修改结构、权限和设置；由管理员在 Directus「用户」中创建账号并分配此角色。
+- 网站后端：只读账号「智学 AI 接口」，只能读取四个内容集合，令牌即 `.env` 中的 `CMS_TOKEN`。
+- 公开访问：只能读取文件库中的文件（用于教程图片）。
+- 授权：使用 Directus 12 免费的 Core 方案（MSCL-1.0-GPL 许可）：最多 3 个后台账号（管理员 + 2 名编辑）、25 个集合、5 个 Flow，修改历史保留 30 天，不支持字段级权限，并强制发送匿名使用统计。管理员首次登录时需设置项目所有者邮箱并接受 Directus 许可条款，授权弹窗选择「我正在使用核心计划」。
 
-`challenge.md`：front matter 写 `title` 和 `timeout`（秒，默认 20）；正文是题面，并包含三个代码块：` ```python starter `（起始代码）、` ```python test `（测试代码，在用户代码之后、同一命名空间中运行，用 `assert` 加中文提示判定）、` ```python solution `（参考答案，只用于内容校验）。
+**批量导入与本地目录**：`server/scripts/cms-import.js`（`deploy/deploy.sh cms-import <容器内目录> [--replace]`）把目录格式的教程（`courses.json` + `<关卡>/NN-slug.md`、`quiz.json`、`challenge.md`）导入 Directus，导入后读回并与原目录逐项比对。2026-12-22 已用它迁移原仓库中的 `content/` 目录（最后一版见提交 `6928dc2`）。同一目录格式仍用于测试夹具（`server/test/fixtures/content/`）和不连接 Directus 的本机开发（`CMS_URL` 留空、`CONTENT_DIR` 指向目录）。
 
-章节 slug 不能使用 `quiz`、`challenge`、`skip-test`（与路由冲突）。
-
-**内容校验**：`npm run check:content [关卡 slug…]` 在 Node 版 Pyodide 中运行全部实例（标注「预期报错」的必须报错），并验证每个编程挑战「起始代码不能通过测试、参考答案必须通过测试」。需先执行一次 `npm run build`（准备 Pyodide 与扩展包）。
+**内容校验**：`npm run check:content [关卡 slug…]` 从 Directus 读取内容（`.env` 中的 `CMS_URL`、`CMS_TOKEN`），在 Node 版 Pyodide 中运行全部实例（标注「预期报错」的必须报错），并验证每个编程挑战「起始代码不能通过测试、参考答案必须通过测试」；加 `--dir <目录>` 改为校验本地目录。需先执行一次 `npm run build`（准备 Pyodide 与扩展包）。
 
 ## 9. 技术方案
 
@@ -230,6 +230,7 @@ print("hello")
 | 运行环境 | Node.js 22（workstation 上 `~/.local/node`） |
 | 仓库组织 | npm workspaces 单仓库：`server/`、`web/` 两个包，根目录统一脚本 |
 | 后端 | Express 5、`node:sqlite`、markdown-it、gray-matter、highlight.js、express-rate-limit、nodemailer |
+| 内容管理 | Directus 12（`directus/directus:12.8.0`，SQLite）；后端用 `@directus/sdk` 读取内容、维护结构 |
 | AI 助教 | OpenAI Codex SDK（`@openai/codex-sdk`，模型经 DeepSeek Responses 接口）；RAG 检索用 Orama（`@orama/orama`）+ jieba（`@node-rs/jieba`） |
 | 前端 | Vue 3、Vite、Vue Router（JavaScript，不用 UI 组件库，手写知乎风格蓝色主题 CSS） |
 | 编辑器 | CodeMirror 6（HTML/CSS/JS/Python 语言包） |
@@ -245,12 +246,13 @@ AI_Academy/
   AGENTS.md             # AI 代理协作约束
   assets/icon.svg       # 网站图标
   .env.example          # 可配置项示例（无敏感信息）
-  content/              # 教程内容（courses.json、Markdown、quiz.json、challenge.md）
   scripts/check-content.mjs  # 内容校验（运行全部实例与挑战）
   server/
     src/app.js  src/server.js  src/config.js  src/db.js
-    src/content/  src/auth/  src/routes/  src/ai/（Codex 调用、RAG 检索）  src/mail.js
-    scripts/create-admin.js
+    src/content/（读取、校验、索引教程）  src/cms/（Directus 内容结构与客户端）
+    src/auth/  src/routes/  src/ai/（Codex 调用、RAG 检索）  src/mail.js
+    scripts/create-admin.js  scripts/cms-setup.js  scripts/cms-import.js
+    test/fixtures/content/  # 目录格式的测试教程
     test/*.test.js
   web/
     src/main.js  src/router.js  src/api.js  src/session.js
@@ -259,9 +261,9 @@ AI_Academy/
     public/pyodide/     # 构建时生成（核心文件 + 扩展包），不入库
     scripts/fetch-pyodide-packages.js  # 下载扩展包到 web/.pyodide-cache（不入库）
   Dockerfile            # 多阶段：deps → pyodide（下载扩展包）→ build（跑测试、构建前端）→ api / web
-  compose.yaml          # compose 项目 ai_academy：api + web
+  compose.yaml          # compose 项目 ai_academy：api + web + cms
   deploy/               # 容器内 nginx 配置、部署脚本
-  data/                 # SQLite 数据库，不入库
+  data/                 # 网站数据库 app.db 与 Directus 数据 cms/，不入库
   docs/SPEC.md  docs/LEARNING-PATH.md
   docs/architecture/     # 架构图（SVG 源文件 + PNG）
 ```
@@ -287,12 +289,13 @@ AI_Academy/
 - **公网部署**：访问地址 **`http://workstation.beinggod.top:18080`**（运营商封锁 80/443/8080，实测 18080 可从外网访问）。
   - **Docker 部署**（2026-11-14 确认）：compose 项目名 `ai_academy`，独立网络，不影响同机的 travel-agent 容器。
     - `web` 容器：nginx 监听容器内 8080，映射到宿主机 `${AI_ACADEMY_PORT:-18080}`；`/api/` 反代到 `api:3000`，SPA 路由回退到 `index.html`。
-    - `api` 容器：以 `node`（uid 1000，与宿主机 beinggod 一致）运行，不对外发布端口；`./data` 绑定挂载到 `/app/data`，数据库随宿主机目录保留。
-    - 两个容器均为只读根文件系统、`cap_drop: ALL`、`no-new-privileges`、带健康检查、`restart: unless-stopped`（随 Docker 开机自启），日志轮转 10 MB × 3。
+    - `api` 容器：以 `node`（uid 1000，与宿主机 beinggod 一致）运行，不对外发布端口；`./data` 绑定挂载到 `/app/data`，数据库随宿主机目录保留；通过 `http://cms:8055` 读取教程。
+    - `cms` 容器：官方镜像 `directus/directus:12.8.0`，以 uid 1000 运行，不对外发布端口，经 nginx `/cms/` 访问（`PUBLIC_URL` 默认 `http://workstation.beinggod.top:18080/cms`，可用 `CMS_PUBLIC_URL` 修改）；数据库与上传文件在 `data/cms/`；关闭 MCP 与 AI 功能；密钥与管理员账号只从 `.env.cms` 注入，看不到 `.env` 中的其他密钥。
+    - 三个容器均为只读根文件系统、`cap_drop: ALL`、`no-new-privileges`、带健康检查、`restart: unless-stopped`（随 Docker 开机自启），日志轮转 10 MB × 3。
     - API 设置 `TRUST_PROXY=uniquelocal`，以便按真实客户端 IP 限流。
-    - 镜像构建阶段运行全部测试，测试失败则不产出镜像。教程内容打入镜像，修改教程后需重新部署。
-    - Docker Hub 在国内不可直连：`deploy/deploy.sh` 经镜像站 `dockerproxy.net` 拉取 `node:22-slim`、`nginx:stable-alpine` 并打成官方标签；不修改 Docker daemon 配置（避免重启影响其他容器）。npm 依赖走 lock 文件中的 npmmirror 地址。
-  - 部署脚本 `deploy/deploy.sh`：准备基础镜像 → `docker compose build`（含测试）→ `docker compose up -d` → 等待健康检查。
+    - 镜像构建阶段运行全部测试，测试失败则不产出镜像。教程内容不在镜像中，在 Directus 中修改后无需重新部署。
+    - Docker Hub 在国内不可直连：`deploy/deploy.sh` 经镜像站 `dockerproxy.net` 拉取 `node:22-slim`、`nginx:stable-alpine`、`directus/directus` 并打成官方标签；不修改 Docker daemon 配置（避免重启影响其他容器）。npm 依赖走 lock 文件中的 npmmirror 地址。
+  - 部署脚本 `deploy/deploy.sh`：生成缺少的密钥（`.env` 中的 `CMS_TOKEN`、`CMS_WEBHOOK_SECRET`，`.env.cms` 中 Directus 的 `KEY`、`SECRET`、管理员账号与令牌）→ 准备基础镜像 → `docker compose build`（含测试）→ `docker compose up -d` → 等待健康检查 → 在 api 容器中运行 `cms-setup.js` 同步内容结构。
   - 宿主机原有的 systemd 服务和宿主机 nginx 已停用（2026-11-14）。
   - nginx 转发时须保留带端口的 Host（`proxy_set_header Host $http_host`），否则 API 的同源校验会拒绝所有写请求。
   - 已于 2026-11-14 部署上线，首个管理员账号为 `admin`（密码由用户设置，不记录在任何文件中）。
@@ -304,8 +307,8 @@ AI_Academy/
 ## 13. 敏感信息管理
 
 - API key、令牌、用户密码等敏感信息**不得**出现在代码、配置文件、文档、提交说明、git 历史或 remote URL 中（2026-11-14 确认）。
-- 运行时配置放在项目根目录的 `.env`（已被 `.gitignore` 忽略），仓库只提交不含真实值的 `.env.example`。
-- 数据库文件 `data/` 不入库；管理员初始密码只在创建时从终端输入。
+- 运行时配置放在项目根目录的 `.env`，Directus 的密钥与管理员账号放在 `.env.cms`（均被 `.gitignore`、`.dockerignore` 忽略，权限 600），仓库只提交不含真实值的 `.env.example`。
+- 数据目录 `data/`（网站数据库、Directus 数据库与上传文件）不入库；网站管理员初始密码只在创建时从终端输入。
 - 提交前检查暂存区（`git diff --cached`）；如误提交敏感信息，立即作废对应凭据，并清理历史后再推送。
 
 ## 14. 验收标准
@@ -315,7 +318,7 @@ AI_Academy/
 3. 每个已开放关卡至少 6 章、3 个「尝试一下」实例，每章都有章末练习；修改代码后运行结果随之变化；NumPy/Pandas/Matplotlib 代码可运行并显示图像；`npm run check:content` 全部通过。
 4. Python 实例能输出结果；死循环代码 10 秒后被终止并提示，页面不卡死。
 5. 搜索「列表」「字典」「DataFrame」等关键词能找到对应章节，搜索走数据库。
-6. 修改教程 Markdown 后，管理员在后台点「重建索引」，页面和搜索结果随之更新。
+6. 在 Directus 中修改并保存章节后，几秒内页面和搜索结果随之更新；章节存为草稿后不再出现在网站上；内容不合规时保留旧索引，网站管理后台显示失败原因。
 7. 未登录可阅读和运行；登录后可标记进度、收藏，个人中心显示进度与收藏；退出后无法访问个人中心。
 8. 管理员可创建用户、禁用用户（被禁用用户立即被登出且无法登录）、重置密码；普通用户访问管理接口返回 403。
 9. 同一账号连续输错 5 次密码后被临时锁定。
@@ -332,10 +335,11 @@ AI_Academy/
 4. 前后端分离（2026-11-14）。
 5. 开发与部署全程在 workstation 上进行（2026-11-14）。
 6. 敏感信息不进代码和 git 历史（2026-11-14）。
-7. 数据库：SQLite；用于用户鉴权与教程文件索引，搜索走数据库（2026-11-14）。
+7. 数据库：SQLite；用于用户鉴权与教程索引，搜索走数据库（2026-11-14）。
 8. 学习进度、收藏、管理后台都做（2026-11-14）；账号来源见第 11 条。
 9. 公网部署到 `workstation.beinggod.top`，端口 18080，不上 HTTPS（2026-11-14）。
 10. 采用 Docker 部署（2026-11-14）。
 11. 完全开放注册，不用邀请码；注册须填写邮箱并通过邮箱验证码验证（2026-11-14）。
 12. 学习内容改为 Python、机器学习、AI、大模型、Agent，采用逐级闯关；大模型与 Agent 只讲概念；HTML/CSS/JS 下线；章节自由阅读、只锁关底挑战；不做排行榜；分批上线：先上线第 1–3 关，再上线第 4、5 关，然后上线第 6 关，最后上线第 7、8 关（2026-11-14）。
 13. 界面参考知乎，蓝色主题（2026-11-14）。
+14. 教程内容改由内容管理系统 Directus 管理，不再放在代码仓库和镜像中；保存后自动更新网站（2026-12-22）。

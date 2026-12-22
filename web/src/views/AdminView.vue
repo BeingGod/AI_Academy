@@ -98,8 +98,17 @@ onMounted(load);
     <p v-if="index">
       关卡 {{ index.courses }} 个，章节 {{ index.lessons }} 个，题目 {{ index.questions }} 道，编程挑战 {{ index.challenges }} 个；上次建索引：{{ formatTime(index.indexedAt) }}
     </p>
-    <button class="btn" type="button" :disabled="busy" @click="reindex">重建索引</button>
-    <span class="muted" style="font-size: 13px; margin-left: 8px">改了 content/ 里的教程或题库之后，点一下这里，搜索和页面内容就会更新。</span>
+    <p v-if="index?.lastError" class="error-text small">
+      {{ formatTime(index.lastError.at) }} 自动重建失败，网站仍在使用上一次的索引：{{ index.lastError.message }}
+    </p>
+    <div class="admin-index-actions">
+      <a v-if="index?.source === 'cms'" class="btn" href="/cms/admin/content/courses" target="_blank" rel="noopener">打开教程管理后台</a>
+      <button class="btn btn-plain" type="button" :disabled="busy" @click="reindex">立即重建索引</button>
+    </div>
+    <p class="muted small" style="margin-bottom: 0">
+      <template v-if="index?.source === 'cms'">教程、题库和编程挑战在教程管理后台（Directus）中编辑，保存后网站会在几秒内自动更新；也可以点「立即重建索引」手动更新。</template>
+      <template v-else>当前从本地目录读取教程；修改文件后点「立即重建索引」更新。</template>
+    </p>
   </div>
 
   <div v-if="stats" class="card">
@@ -187,3 +196,7 @@ onMounted(load);
     </div>
   </div>
 </template>
+
+<style scoped>
+.admin-index-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+</style>

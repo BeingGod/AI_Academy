@@ -15,7 +15,6 @@ RUN node web/scripts/fetch-pyodide-packages.js
 FROM deps AS build
 COPY server server
 COPY web web
-COPY content content
 COPY --from=pyodide /app/web/.pyodide-cache web/.pyodide-cache
 RUN npm test && npm run build \
   && find web/dist/pyodide -type f \( -name "*.whl" -o -name "*.zip" -o -name "*.wasm" -o -name "*.js" -o -name "*.json" \) -exec gzip -9 -k {} +
@@ -29,7 +28,6 @@ COPY web/package.json web/
 RUN npm ci --omit=dev -w server --no-audit --no-fund && npm cache clean --force
 COPY server/src server/src
 COPY server/scripts server/scripts
-COPY content content
 RUN mkdir -p data && chown node:node data
 USER node
 WORKDIR /app/server

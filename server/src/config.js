@@ -19,6 +19,11 @@ export function loadConfig(env = process.env) {
     port: toInt(env.PORT, 3000),
     dbPath: resolvePath(env.DB_PATH, 'data/app.db'),
     contentDir: resolvePath(env.CONTENT_DIR, 'content'),
+    cms: {
+      url: (env.CMS_URL || '').replace(/\/+$/, ''),
+      token: env.CMS_TOKEN || '',
+      webhookSecret: env.CMS_WEBHOOK_SECRET || '',
+    },
     jwtSecret: env.JWT_SECRET || '',
     tokenTtlDays: toInt(env.JWT_TTL_DAYS ?? env.SESSION_TTL_DAYS, 7),
     cookieSecure: env.COOKIE_SECURE === 'true',

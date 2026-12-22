@@ -12,7 +12,7 @@
     "test": "npm test -w server",
     "start": "npm start -w server",
     "create-admin": "npm run create-admin -w server --",
-    "check:content": "node scripts/check-content.mjs"
+    "check:content": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning scripts/check-content.mjs"
   },
   "engines": {
     "node": ">=22.12"
