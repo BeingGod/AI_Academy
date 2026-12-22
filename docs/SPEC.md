@@ -1,7 +1,7 @@
 # 智学 AI · 项目规格（SPEC）
 
-> 状态：v1.0（2026-11-14），已确认。
-> 变更记录：v0.2 Express + EJS 服务端渲染 → v0.3 前后端分离 → v0.4 增加 SQLite 数据库（用户鉴权、教程索引）、学习进度/收藏、管理后台、公网部署 → v0.5 改为 Docker 部署 → v0.6 开放注册（邮箱验证码）→ v0.7 学习内容改为 Python / 数据处理 / 机器学习 / 深度学习 / 大模型 / Agent 的 8 关闯关路线，界面改为知乎风格蓝色主题 → v0.8 上线第 4 关（机器学习的数学）和第 5 关（机器学习）→ v0.9 上线第 6 关（深度学习）→ v1.0 上线第 7 关（大模型）和第 8 关（Agent），8 关全部开放。
+> 状态：v1.1（2026-12-19），已确认。
+> 变更记录：v0.2 Express + EJS 服务端渲染 → v0.3 前后端分离 → v0.4 增加 SQLite 数据库（用户鉴权、教程索引）、学习进度/收藏、管理后台、公网部署 → v0.5 改为 Docker 部署 → v0.6 开放注册（邮箱验证码）→ v0.7 学习内容改为 Python / 数据处理 / 机器学习 / 深度学习 / 大模型 / Agent 的 8 关闯关路线，界面改为知乎风格蓝色主题 → v0.8 上线第 4 关（机器学习的数学）和第 5 关（机器学习）→ v0.9 上线第 6 关（深度学习）→ v1.0 上线第 7 关（大模型）和第 8 关（Agent），8 关全部开放 → v1.1 增加 AI 助教（OpenAI Codex Agent，模型为 DeepSeek；课程问答用 Orama + jieba 检索），代码托管改为 GitHub。
 > 参考对象：菜鸟教程（runoob.com）。闯关路线的详细设计见 [LEARNING-PATH.md](LEARNING-PATH.md)。
 
 ## 1. 目标与范围
@@ -24,7 +24,7 @@
 | 编程挑战 | 编辑器写代码，浏览器内运行隐藏测试，通过后提交记录 | 是 |
 | 经验与等级 | 读完章节、答对练习、通关得经验；Lv1–Lv10；徽章墙 | 是 |
 | 站内搜索 | 按关卡名、章节标题、正文关键词搜索（走数据库全文索引） | 否 |
-| AI 编程助教 | 在线运行页、编程挑战页的「🤖 AI 提示」：把当前代码和运行结果发给大模型，流式返回提示；挑战只给思路、不给完整答案 | 是 |
+| AI 编程助教 | 在线运行页、编程挑战页的「🤖 AI 提示」：把当前代码和运行结果发给 AI 助教（Codex Agent），生成完后整段返回提示；挑战只给思路、不给完整答案 | 是 |
 | AI 课程问答 | 页面右下角的悬浮球（在线运行页、编程挑战页除外）：点开后在浮窗里提问；先在全站教程中检索相关小节（RAG），再让大模型据此回答并标注参考章节；在章节页提问时默认结合当前章节，章节页的「问 AI」按钮也会打开它 | 是 |
 | 注册 | 完全开放注册，无需邀请码；必须填写邮箱并通过邮箱验证码验证，注册后自动登录 | — |
 | 登录 / 退出 / 修改密码 | 用户名 + 密码登录；管理员也可在后台直接创建账号 | — |
@@ -96,7 +96,7 @@
   - 用户自助注册（2026-11-14 确认：完全开放，无需邀请码，必须邮箱验证）。注册账号一律为学员，接口忽略请求中的 `role`。
   - 管理员在后台创建（可不填邮箱）。首个管理员用命令行脚本创建（部署环境：`docker compose exec api node scripts/create-admin.js <用户名>`），密码从终端输入，不出现在命令行参数和代码里。
 - **注册流程**：填写邮箱 → 发送验证码（6 位数字，10 分钟有效）→ 填写用户名、显示名称（可选）、验证码、密码 → 校验通过后创建账号并自动登录。
-- **注册校验**：用户名规则同上，且不能使用 `admin`、`root`、`system`、`academy`、`ai_academy` 等保留名；密码 8–128 位，不能是常见弱密码、不能全为同一字符、不能包含用户名；邮箱格式校验并统一转小写，一个邮箱只能注册一个账号。
+- **注册校验**：用户名为 3–32 位字母、数字、下划线，且不能使用 `admin`、`root`、`system`、`academy`、`ai_academy` 等保留名；密码 8–128 位，不能是常见弱密码、不能全为同一字符、不能包含用户名；邮箱格式校验并统一转小写，一个邮箱只能注册一个账号。
 - **验证码与防滥用**：
   - 同一邮箱 60 秒内只能发送一次，每小时最多 5 次；每个 IP 每小时最多发送 10 次、提交注册 10 次；全站每天最多发送 200 封（均可通过环境变量调整）。
   - 每个验证码最多输错 5 次，超过即作废；重新获取后旧码作废；验证码只能使用一次，且只对申请时的邮箱有效。
@@ -143,8 +143,8 @@
 | `GET /api/me/bookmarks` | 我的收藏（含教程与章节标题） | 登录 |
 | `PUT` / `DELETE /api/me/bookmarks/:course/:lesson` | 收藏/取消收藏 | 登录 |
 | `GET /api/ai/status` | AI 功能是否开放；登录时返回今日已用/剩余次数 | 公开 |
-| `POST /api/ai/hint` | AI 提示（`kind`：`challenge`/`example`，`course`、`lesson`、`n`、`code`、`output`、可选 `question`），流式返回 | 登录 |
-| `POST /api/ai/ask` | AI 课程问答（`question`、可选 `course`/`lesson`/`history`），流式返回 | 登录 |
+| `POST /api/ai/hint` | AI 提示（`kind`：`challenge`/`example`，`course`、`lesson`、`n`、`code`、`output`、可选 `question`），以 NDJSON 事件返回，回答整段给出 | 登录 |
+| `POST /api/ai/ask` | AI 课程问答（`question`、可选 `course`/`lesson`/`history`），以 NDJSON 事件返回，回答整段给出 | 登录 |
 | `GET /api/admin/users` | 用户列表 | 管理员 |
 | `POST /api/admin/users` | 创建用户 | 管理员 |
 | `PATCH /api/admin/users/:id` | 改显示名、角色、状态，或重置密码 | 管理员 |
@@ -229,7 +229,8 @@ print("hello")
 |---|---|
 | 运行环境 | Node.js 22（workstation 上 `~/.local/node`） |
 | 仓库组织 | npm workspaces 单仓库：`server/`、`web/` 两个包，根目录统一脚本 |
-| 后端 | Express 5、`node:sqlite`、markdown-it、gray-matter、highlight.js、express-rate-limit |
+| 后端 | Express 5、`node:sqlite`、markdown-it、gray-matter、highlight.js、express-rate-limit、nodemailer |
+| AI 助教 | OpenAI Codex SDK（`@openai/codex-sdk`，模型经 DeepSeek Responses 接口）；RAG 检索用 Orama（`@orama/orama`）+ jieba（`@node-rs/jieba`） |
 | 前端 | Vue 3、Vite、Vue Router（JavaScript，不用 UI 组件库，手写知乎风格蓝色主题 CSS） |
 | 编辑器 | CodeMirror 6（HTML/CSS/JS/Python 语言包） |
 | Python 运行 | Pyodide 0.26.x，在 Web Worker 中运行；NumPy、Pandas、SciPy、scikit-learn、Matplotlib 及依赖共 18 个包（约 131 MB）在构建时按 lock 文件的 sha256 校验后下载、gzip 预压缩并打入镜像，按 `import` 按需加载 |
@@ -240,13 +241,15 @@ print("hello")
 
 ```
 AI_Academy/
-  package.json          # workspaces + 根脚本（dev / build / test / create-admin）
+  package.json          # workspaces + 根脚本（dev / build / test / create-admin / check:content）
+  AGENTS.md             # AI 代理协作约束
+  assets/icon.svg       # 网站图标
   .env.example          # 可配置项示例（无敏感信息）
   content/              # 教程内容（courses.json、Markdown、quiz.json、challenge.md）
   scripts/check-content.mjs  # 内容校验（运行全部实例与挑战）
   server/
     src/app.js  src/server.js  src/config.js  src/db.js
-    src/content/  src/auth/  src/routes/
+    src/content/  src/auth/  src/routes/  src/ai/（Codex 调用、RAG 检索）  src/mail.js
     scripts/create-admin.js
     test/*.test.js
   web/
@@ -255,11 +258,12 @@ AI_Academy/
     public/py-worker.js
     public/pyodide/     # 构建时生成（核心文件 + 扩展包），不入库
     scripts/fetch-pyodide-packages.js  # 下载扩展包到 web/.pyodide-cache（不入库）
-  Dockerfile            # 多阶段：deps → build（跑测试、构建前端）→ api / web
+  Dockerfile            # 多阶段：deps → pyodide（下载扩展包）→ build（跑测试、构建前端）→ api / web
   compose.yaml          # compose 项目 ai_academy：api + web
   deploy/               # 容器内 nginx 配置、部署脚本
   data/                 # SQLite 数据库，不入库
   docs/SPEC.md  docs/LEARNING-PATH.md
+  docs/architecture/     # 架构图（SVG 源文件 + PNG）
 ```
 
 ## 10. 在线运行与安全

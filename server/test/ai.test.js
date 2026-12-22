@@ -63,7 +63,7 @@ describe('AI 助教接口', () => {
     assert.equal(res.status, 401);
   });
 
-  test('编程挑战提示：流式返回，提示词含题目和学生代码，不含标准答案', async () => {
+  test('编程挑战提示：以 NDJSON 事件返回，提示词含题目和学生代码，不含标准答案', async () => {
     const res = await streamPost(ctx, user, '/api/ai/hint', {
       kind: 'challenge',
       course: 'py',

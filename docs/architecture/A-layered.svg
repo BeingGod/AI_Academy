@@ -50,13 +50,13 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 <text class="b" x="730" y="260">编程挑战的隐藏测试</text>
 <text class="bt" x="972" y="146">通信与状态</text>
 <text class="b" x="972" y="172">api.js：fetch 封装</text>
-<text class="b" x="972" y="194">NDJSON 流式读取</text>
+<text class="b" x="972" y="194">NDJSON 事件读取</text>
 <text class="b" x="972" y="216">session.js：当前用户</text>
 <text class="b" x="972" y="238">sessionStorage：问答</text>
 <text class="b" x="972" y="260">markdown-it 渲染回答</text>
 
 <line class="ar" x1="640" y1="302" x2="640" y2="333"/>
-<text class="s" x="652" y="322">HTTP 同源请求 · Cookie: token=JWT · JSON / NDJSON 流</text>
+<text class="s" x="652" y="322">HTTP 同源请求 · Cookie: token=JWT · JSON / NDJSON</text>
 
 <!-- L2 接入层 -->
 <rect x="20" y="336" width="1160" height="110" rx="12" fill="#effaf5" stroke="#bfe8d3"/>
@@ -73,7 +73,7 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 </g>
 <text class="m" x="164" y="398">/</text><text class="s" x="164" y="420">SPA 静态文件 · history 回退</text>
 <text class="m" x="370" y="398">/api/</text><text class="s" x="370" y="420">反向代理 → api:3000</text>
-<text class="m" x="576" y="398">/api/ai/</text><text class="s" x="576" y="420">关闭缓冲 · 流式 · 120s</text>
+<text class="m" x="576" y="398">/api/ai/</text><text class="s" x="576" y="420">关闭缓冲 · 超时 120s</text>
 <text class="m" x="782" y="398">/assets/ · /pyodide/</text><text class="s" x="782" y="420">长缓存 · gzip_static</text>
 <text class="m" x="988" y="398">安全</text><text class="s" x="988" y="420">安全响应头 · 请求体 ≤ 64k</text>
 
@@ -118,7 +118,7 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 <text class="m" x="513" y="600">register</text><text class="s" x="513" y="622">发送验证码</text><text class="s" x="513" y="641">邮箱注册</text>
 <text class="m" x="660" y="600">me</text><text class="s" x="660" y="622">进度 · 收藏</text><text class="s" x="660" y="641">requireUser</text>
 <text class="m" x="807" y="600">game</text><text class="s" x="807" y="622">测验 · 练习 · 挑战</text><text class="s" x="807" y="641">经验 · 徽章</text>
-<text class="m" x="954" y="600">ai</text><text class="s" x="954" y="622">提示 · 问答</text><text class="s" x="954" y="641">流式 · 限额</text>
+<text class="m" x="954" y="600">ai</text><text class="s" x="954" y="622">提示 · 问答</text><text class="s" x="954" y="641">Codex · 限额</text>
 <text class="m" x="1101" y="600">admin</text><text class="s" x="1101" y="622">用户 · 索引 · 统计</text><text class="s" x="1101" y="641">requireAdmin</text>
 </g>
 <g stroke="#f6d7a8">
