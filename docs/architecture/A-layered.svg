@@ -9,7 +9,6 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 .bt{font-size:14px;font-weight:700}
 .b{font-size:13px}
 .s{font-size:12px;fill:#4b5563}
-.tag{font-size:12px;font-weight:700;fill:#dc2626}
 .m{font-family:"Noto Sans Mono CJK SC",Consolas,monospace;font-size:13px;font-weight:700}
 .box{fill:#fff;rx:8}
 .ar{stroke:#64748b;stroke-width:2;fill:none;marker-end:url(#a)}
@@ -132,7 +131,7 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 <text class="bt" x="164" y="692">内容索引 content/</text><text class="s" x="164" y="714">gray-matter 解析 Markdown</text><text class="s" x="164" y="734">markdown-it + highlight.js</text><text class="s" x="164" y="754">单事务替换 + 重建 FTS5</text>
 <text class="bt" x="370" y="692">闯关规则 game.js</text><text class="s" x="370" y="714">解锁 · 经验 · Lv1–Lv10</text><text class="s" x="370" y="734">随机抽题 · 服务端判分</text><text class="s" x="370" y="754">未通过冷却 · 徽章</text>
 <text class="bt" x="576" y="692">认证 auth/</text><text class="s" x="576" y="714">JWT HS256 · 吊销 · 令牌版本</text><text class="s" x="576" y="734">scrypt 密码哈希</text><text class="s" x="576" y="754">登录限流 · 失败锁定</text>
-<text class="bt" x="782" y="692">AI 助教 ai/</text><text class="tag" x="782" y="714">Agent：OpenAI Codex SDK</text><text class="s" x="782" y="734">模型：DeepSeek deepseek-flash</text><text class="s" x="782" y="754">禁用 shell 等工具 · 只读沙箱</text><text class="s" x="782" y="774">retriever：Orama 检索 · 限额</text>
+<text class="bt" x="782" y="692">AI 助教 ai/</text><text class="s" x="782" y="714">Agent：OpenAI Codex SDK</text><text class="s" x="782" y="734">模型：DeepSeek deepseek-flash</text><text class="s" x="782" y="754">禁用 shell 等工具 · 只读沙箱</text><text class="s" x="782" y="774">retriever：Orama 检索 · 限额</text>
 <text class="bt" x="988" y="692">邮件 mail.js</text><text class="s" x="988" y="714">nodemailer · SMTP 465</text><text class="s" x="988" y="734">注册验证码邮件</text><text class="s" x="988" y="754">按邮箱 / IP / 全站限频</text>
 
 <line class="ar" x1="430" y1="792" x2="430" y2="823"/>
@@ -160,7 +159,7 @@ text{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;f
 <text class="bt" x="738" y="861">content/ 教程源文件</text>
 <text class="s" x="738" y="885">courses.json：4 阶段 8 关</text><text class="s" x="738" y="905">*.md：56 章教程</text><text class="s" x="738" y="925">quiz.json：题库</text><text class="s" x="738" y="945">challenge.md：编程挑战</text>
 <text class="bt" x="990" y="861">内存 RAG 索引</text>
-<text class="tag" x="990" y="885">框架：Orama + jieba 分词</text><text class="s" x="990" y="905">BM25 · 小节切块 ≈900 字</text><text class="s" x="990" y="925">标题加权 · 当前章节加权</text><text class="s" x="990" y="945">重建教程索引后失效</text>
+<text class="s" x="990" y="885">框架：Orama + jieba 分词</text><text class="s" x="990" y="905">BM25 · 小节切块 ≈900 字</text><text class="s" x="990" y="925">标题加权 · 当前章节加权</text><text class="s" x="990" y="945">重建教程索引后失效</text>
 
 <line class="ar" x1="640" y1="978" x2="640" y2="1009"/>
 <text class="s" x="652" y="998">出站调用：Codex 子进程 → DeepSeek（HTTPS）　mail.js → SMTP（SSL）</text>
