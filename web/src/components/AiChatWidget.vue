@@ -45,6 +45,11 @@ function scrollToEnd() {
   });
 }
 
+function isNearEnd() {
+  const list = listEl.value;
+  return !list || list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+}
+
 let labelSeq = 0;
 async function loadContextLabel() {
   const id = ++labelSeq;
@@ -81,17 +86,18 @@ async function send(text = input.value) {
       {
         signal,
         onEvent(event) {
+          const follow = isNearEnd();
           if (event.type === 'start') reply.sources = event.sources ?? [];
           else if (event.type === 'thinking') reply.status = 'thinking';
           else if (event.type === 'delta') {
             reply.status = 'streaming';
             reply.content += event.text;
-            scrollToEnd();
           } else if (event.type === 'done') reply.status = 'done';
           else if (event.type === 'error') {
             reply.error = event.message;
             reply.status = 'error';
           }
+          if (follow) scrollToEnd();
         },
       },
     );
@@ -103,7 +109,6 @@ async function send(text = input.value) {
   }
   if (reply.status === 'error' && !reply.error) reply.error = '已停止';
   persist();
-  scrollToEnd();
 }
 
 function stop() {

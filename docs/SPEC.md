@@ -25,7 +25,7 @@
 | 编程挑战 | 编辑器写代码，浏览器内运行隐藏测试，通过后提交记录 | 是 |
 | 经验与等级 | 读完章节、答对练习、通关得经验；Lv1–Lv10；徽章墙 | 是 |
 | 站内搜索 | 按关卡名、章节标题、正文关键词搜索（走数据库全文索引） | 否 |
-| AI 编程助教 | 在线运行页、编程挑战页的「🤖 AI 提示」：把当前代码和运行结果发给 AI 助教（Codex Agent），生成完后整段返回提示；挑战只给思路、不给完整答案 | 是 |
+| AI 编程助教 | 在线运行页、编程挑战页的「🤖 AI 提示」：把当前代码和运行结果发给 AI 助教（Codex Agent），边生成边显示提示；挑战只给思路、不给完整答案 | 是 |
 | AI 课程问答 | 页面右下角的悬浮球（在线运行页、编程挑战页除外）：点开后在浮窗里提问；先在全站教程中检索相关小节（RAG），再让大模型据此回答并标注参考章节；在章节页提问时默认结合当前章节，章节页的「问 AI」按钮也会打开它 | 是 |
 | 注册 | 完全开放注册，无需邀请码；必须填写邮箱并通过邮箱验证码验证，注册后自动登录 | — |
 | 登录 / 退出 / 修改密码 | 用户名 + 密码登录；管理员也可在后台直接创建账号 | — |
@@ -152,8 +152,8 @@
 | `GET /api/me/bookmarks` | 我的收藏（含教程与章节标题） | 登录 |
 | `PUT` / `DELETE /api/me/bookmarks/:course/:lesson` | 收藏/取消收藏 | 登录 |
 | `GET /api/ai/status` | AI 功能是否开放；登录时返回今日已用/剩余次数 | 公开 |
-| `POST /api/ai/hint` | AI 提示（`kind`：`challenge`/`exercise`/`example`，`course`、`lesson`、`n`、`exercise`、`code`、`output`、可选 `question`），以 NDJSON 事件返回，回答整段给出 | 登录 |
-| `POST /api/ai/ask` | AI 课程问答（`question`、可选 `course`/`lesson`/`history`），以 NDJSON 事件返回，回答整段给出 | 登录 |
+| `POST /api/ai/hint` | AI 提示（`kind`：`challenge`/`exercise`/`example`，`course`、`lesson`、`n`、`exercise`、`code`、`output`、可选 `question`），以 NDJSON 事件流式返回 | 登录 |
+| `POST /api/ai/ask` | AI 课程问答（`question`、可选 `course`/`lesson`/`history`），以 NDJSON 事件流式返回 | 登录 |
 | `GET /api/admin/users` | 用户列表 | 管理员 |
 | `POST /api/admin/users` | 创建用户 | 管理员 |
 | `PATCH /api/admin/users/:id` | 改显示名、角色、状态，或重置密码 | 管理员 |
@@ -163,8 +163,8 @@
 | `GET /api/admin/stats` | 各关测验人次与通过率、挑战通过人数、题目正确率 | 管理员 |
 
 **AI 接口**（2026-12-19 新增）：
-- Agent 用 OpenAI Codex（`@openai/codex-sdk`，后端每次请求启动一次 `codex exec`），模型提供方配置为 DeepSeek 的 Responses 接口（`wire_api = "responses"`，默认 `deepseek-flash`、推理强度 `low`）。Codex 关闭 shell、图片查看、多代理、goals、skills 等内置工具和联网搜索，沙箱只读，只依据提示词作答；系统提示词通过 `model_instructions_file` 传入，`CODEX_HOME` 为每次请求单独创建、用完即删的临时目录，子进程只拿到 `PATH`、`HOME`/`CODEX_HOME`（指向该临时目录）和 `DEEPSEEK_API_KEY`。API key 只放在 `.env` 的 `DEEPSEEK_API_KEY`；未配置或 `AI_ENABLED=false` 时前端隐藏入口，接口返回 503。
-- 响应为 NDJSON 流（`application/x-ndjson`，带 `X-Accel-Buffering: no`），每行一个事件：`start`（剩余次数；问答附带 `sources` 参考章节）→ `thinking` → `delta`（正文；Codex 在一轮结束时整段返回回答，因此通常只有一个 `delta`）→ `done` 或 `error`。参数错误、未登录、超限等在流开始前以普通 JSON 错误返回。
+- Agent 用 OpenAI Codex（`@openai/codex`，后端每次请求启动一个 `codex app-server` 子进程，经标准输入输出以 JSON-RPC 通信，用完即关），模型提供方配置为 DeepSeek 的 Responses 接口（`wire_api = "responses"`，默认 `deepseek-flash`、推理强度 `low`）。Codex 关闭 shell、图片查看、多代理、goals、skills 等内置工具和联网搜索，沙箱只读，只依据提示词作答；系统提示词通过 `thread/start` 的 `baseInstructions` 传入，`CODEX_HOME` 为每次请求单独创建、用完即删的临时目录，子进程只拿到 `PATH`、`HOME`/`CODEX_HOME`（指向该临时目录）和 `DEEPSEEK_API_KEY`。API key 只放在 `.env` 的 `DEEPSEEK_API_KEY`；未配置或 `AI_ENABLED=false` 时前端隐藏入口，接口返回 503。
+- 响应为 NDJSON 流（`application/x-ndjson`，带 `X-Accel-Buffering: no`），每行一个事件：`start`（剩余次数；问答附带 `sources` 参考章节）→ `thinking` → `delta`（正文增量，逐段返回，前端依次拼接）→ `done` 或 `error`。参数错误、未登录、超限等在流开始前以普通 JSON 错误返回。
 - 提示：服务端按 `course`/`lesson`/`n` 自行读取题面、初始代码、测试用例或教程原始代码，**不把参考答案发给模型**，提示词要求只给思路；学生代码截取前 12000 字符、运行结果截取后 3000 字符。
 - 问答（RAG）：把已开放关卡的章节按 h2/h3 小节切块（单块约 900 字），用 Orama（`@orama/orama`）建内存全文索引并做 BM25 打分，分词器为 jieba（`@node-rs/jieba`，搜索引擎模式，英文转小写，去掉 Orama 中文停用词和“什么/怎么”等问句词）；标题命中加权（boost 2），限定章节时当前章节加权，每章最多取 2 块、共 5 块作为【课程资料】，要求模型用 [n] 标注出处。索引在内存中，随教程重建自动失效。
 - 限额：每位学员每天 `AI_USER_DAILY_LIMIT` 次（默认 50，北京时间零点重置，管理员不限）、全站每天 `AI_GLOBAL_DAILY_CAP` 次、每人每分钟 `AI_PER_MINUTE_LIMIT` 次；上游失败不计次数。
@@ -236,7 +236,7 @@ Vue Router history 模式；未登录访问需登录的页面跳转登录页并�
 | 仓库组织 | npm workspaces 单仓库：`server/`、`web/` 两个包，根目录统一脚本 |
 | 后端 | Express 5、`node:sqlite`、markdown-it、gray-matter、highlight.js、express-rate-limit、nodemailer |
 | 内容管理 | Directus 12（`directus/directus:12.8.0`，SQLite）；后端用 `@directus/sdk` 读取内容、维护结构 |
-| AI 助教 | OpenAI Codex SDK（`@openai/codex-sdk`，模型经 DeepSeek Responses 接口）；RAG 检索用 Orama（`@orama/orama`）+ jieba（`@node-rs/jieba`） |
+| AI 助教 | OpenAI Codex（`@openai/codex` 的 app-server，模型经 DeepSeek Responses 接口）；RAG 检索用 Orama（`@orama/orama`）+ jieba（`@node-rs/jieba`） |
 | 前端 | Vue 3、Vite、Vue Router（JavaScript，不用 UI 组件库，手写知乎风格蓝色主题 CSS） |
 | 编辑器 | CodeMirror 6（HTML/CSS/JS/Python 语言包） |
 | Python 运行 | Pyodide 0.26.x，在 Web Worker 中运行；NumPy、Pandas、SciPy、scikit-learn、Matplotlib 及依赖共 18 个包（约 131 MB）在构建时按 lock 文件的 sha256 校验后下载、gzip 预压缩并打入镜像，按 `import` 按需加载 |
